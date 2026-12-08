@@ -71,6 +71,7 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
+              "outputHashing": "media",
               "sourceMap": true,
               "namedChunks": true
             },
