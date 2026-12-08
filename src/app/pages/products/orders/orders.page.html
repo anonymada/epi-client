@@ -134,36 +134,35 @@
               <li class="item">
                 <div class="item-name">
                   <strong>{{ line.name }}</strong>
-                  <small
-                    >{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }} /
-                    {{ 'ORDER.UNIT' | translate }}</small
-                  >
+                  <small>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</small>
                 </div>
-                <div
-                  class="quantity"
-                  role="group"
-                  [attr.aria-label]="('ORDER.QUANTITY' | translate) + ' · ' + line.name"
-                >
-                  <button
-                    type="button"
-                    [disabled]="saving || line.quantity === 1"
-                    (click)="changeQuantity(line, -1)"
-                    [attr.aria-label]="'ORDER.DECREASE' | translate"
+                <div class="item-controls">
+                  <div
+                    class="quantity"
+                    role="group"
+                    [attr.aria-label]="('ORDER.QUANTITY' | translate) + ' · ' + line.name"
                   >
-                    <ion-icon name="remove" aria-hidden="true"></ion-icon>
-                  </button>
-                  <span>{{ line.quantity }}</span>
-                  <button
-                    type="button"
-                    [disabled]="saving"
-                    (click)="changeQuantity(line, 1)"
-                    [attr.aria-label]="'ORDER.INCREASE' | translate"
-                  >
-                    <ion-icon name="add" aria-hidden="true"></ion-icon>
-                  </button>
-                </div>
-                <div class="item-end">
-                  <strong>{{ subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+                    <button
+                      type="button"
+                      [disabled]="saving || line.quantity === 1"
+                      (click)="changeQuantity(line, -1)"
+                      [attr.aria-label]="'ORDER.DECREASE' | translate"
+                    >
+                      <ion-icon name="remove" aria-hidden="true"></ion-icon>
+                    </button>
+                    <span>{{ line.quantity }}</span>
+                    <button
+                      type="button"
+                      [disabled]="saving"
+                      (click)="changeQuantity(line, 1)"
+                      [attr.aria-label]="'ORDER.INCREASE' | translate"
+                    >
+                      <ion-icon name="add" aria-hidden="true"></ion-icon>
+                    </button>
+                  </div>
+                  <strong class="item-subtotal">{{
+                    subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2'
+                  }}</strong>
                   <button
                     type="button"
                     class="remove"

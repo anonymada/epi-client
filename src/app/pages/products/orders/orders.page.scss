@@ -37,8 +37,7 @@ h2 {
 
 .title-row,
 .summary-row,
-.suggestion,
-.item-end {
+.suggestion {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,33 +125,45 @@ small {
   }
 }
 
+.items {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 8px;
-  padding-block: 8px;
-  border-bottom: 1px solid rgba(var(--ion-color-primary-rgb), 0.16);
+  gap: 8px;
+  padding: 10px clamp(8px, 2.5vw, 16px);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.26);
+  background: var(--ion-color-light);
 }
 
 .item-name {
-  grid-column: 1 / -1;
   overflow-wrap: anywhere;
 
   small {
     display: block;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 }
 
+.item-controls {
+  position: relative;
+}
+
 .quantity {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(48px, auto) 44px;
   align-items: center;
   gap: 4px;
 
   span {
-    min-width: 2ch;
     text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -160,21 +171,39 @@ small {
 .quantity button,
 .remove {
   display: grid;
-  width: 44px;
-  height: 44px;
   place-items: center;
-  border-radius: 8px;
-  background: var(--ion-color-light);
   color: inherit;
-  font-size: 1.2rem;
 
   &:disabled {
     opacity: 0.45;
   }
 }
 
+.quantity button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.35);
+  border-radius: 50%;
+  background: var(--ion-card-background, #fff);
+  font-size: 1.35rem;
+}
+
+.item-subtotal {
+  display: block;
+  padding: 4px 28px 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .remove {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: -5px;
+  width: 28px;
+  height: 28px;
   background: transparent;
+  font-size: 1rem;
 }
 
 .actions {
@@ -242,16 +271,6 @@ th:first-child {
 
 tfoot {
   font-weight: 700;
-}
-
-@media (min-width: 540px) {
-  .item {
-    grid-template-columns: minmax(0, 1fr) auto minmax(120px, auto);
-  }
-
-  .item-name {
-    grid-column: auto;
-  }
 }
 
 @media print {
