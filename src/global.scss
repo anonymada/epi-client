@@ -94,3 +94,50 @@ html {
     font-size: 110%;
   }
 }
+
+@media print {
+  html:has(app-orders:not(.ion-page-hidden) .order-receipt) {
+    height: auto;
+    overflow: visible;
+  }
+
+  body:has(app-orders:not(.ion-page-hidden) .order-receipt) {
+    background: white;
+
+    &,
+    app-root,
+    ion-app,
+    ion-router-outlet,
+    app-tabs,
+    app-tabs ion-tabs,
+    app-tabs .tabs-inner,
+    app-orders {
+      position: static !important;
+      display: block !important;
+      overflow: visible !important;
+      contain: none !important;
+      height: auto !important;
+    }
+
+    app-orders ion-content {
+      display: block;
+      height: auto;
+      contain: none;
+      --padding-top: 0;
+      --background: white;
+    }
+
+    app-orders ion-content::part(scroll) {
+      position: static;
+      overflow: visible;
+      contain: none;
+    }
+
+    app-tabs > app-hearder,
+    app-tabs ion-tab-bar,
+    app-tabs .ion-page-hidden,
+    app-error-toast {
+      display: none !important;
+    }
+  }
+}

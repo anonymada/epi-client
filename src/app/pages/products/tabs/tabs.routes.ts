@@ -16,7 +16,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../tab2/tab2.page').then((m) => m.Tab2Page),
       },
-
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('../orders/orders.page').then((m) => m.OrdersPage),
+      },
       {
         path: '',
         redirectTo: '/tabs/tab2',
