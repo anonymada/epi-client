@@ -121,6 +121,7 @@
     "SAVE_ERROR": "Tsy voatahiry ny kaomandy. Andramo indray.",
     "INVOICE": "Faktiora",
     "NEW": "Kaomandy vaovao",
+    "PRINT_ERROR": "Avelao hisokatra ny varavarankely vaovao mba hanontana ny faktiora.",
     "PRINT": "Hanonta ny faktiora",
     "HISTORY": "Kaomandy voatahiry",
     "BACK": "Hiverina",

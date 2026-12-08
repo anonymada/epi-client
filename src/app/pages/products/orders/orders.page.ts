@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   IonButton,
@@ -13,6 +13,7 @@ import { addIcons } from 'ionicons';
 import { add, close, remove, receiptOutline } from 'ionicons/icons';
 import { catchError, map, of, Subject, switchMap, timer } from 'rxjs';
 import { OrderService } from 'src/app/services/order.service';
+import { printReceipt } from './print-receipt';
 import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/types/order.types';
 
 @Component({
@@ -31,6 +32,8 @@ import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/type
   ],
 })
 export class OrdersPage implements OnInit {
+  @ViewChild('printableReceipt') private printableReceipt?: ElementRef<HTMLElement>;
+
   reference = this.newReference();
   query = '';
   suggestions: OrderProduct[] = [];
@@ -171,7 +174,8 @@ export class OrdersPage implements OnInit {
   }
 
   print() {
-    window.print();
+    const receipt = this.printableReceipt?.nativeElement;
+    this.error = receipt && printReceipt(receipt) ? '' : 'ORDER.PRINT_ERROR';
   }
 
   private newReference(): string {

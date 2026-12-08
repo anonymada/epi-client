@@ -1,7 +1,7 @@
 <ion-content class="order-content">
   <main class="order-shell">
     @if (receipt; as order) {
-      <article class="order-receipt" aria-labelledby="receipt-title">
+      <article #printableReceipt class="order-receipt" aria-labelledby="receipt-title">
         <header class="receipt-header">
           <h1 id="receipt-title">{{ 'ORDER.INVOICE' | translate }}</h1>
           <p>#{{ order.reference }}</p>
