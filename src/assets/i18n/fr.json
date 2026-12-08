@@ -121,7 +121,7 @@
     "SAVE_ERROR": "La commande n’a pas pu être enregistrée. Réessayez.",
     "INVOICE": "Facture",
     "NEW": "Nouvelle commande",
-    "PRINT_ERROR": "Autorisez les fenêtres contextuelles pour imprimer la facture.",
+    "PRINT_ERROR": "Impossible de lancer l’impression de la facture.",
     "PRINT": "Imprimer la facture",
     "HISTORY": "Historique",
     "BACK": "Retour",

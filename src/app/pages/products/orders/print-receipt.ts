@@ -12,24 +12,32 @@ const receiptStyles = `
 `;
 
 export function printReceipt(receipt: HTMLElement): boolean {
-  // Use a separate document so Ionic's fixed and scrolling containers cannot clip the invoice.
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) return false;
+  const ownerDocument = receipt.ownerDocument;
+  // Keep the invoice outside Ionic's scroll containers without opening a browser tab.
+  ownerDocument.querySelector('iframe[data-receipt-print]')?.remove();
+  const frame = ownerDocument.createElement('iframe');
+  frame.setAttribute('data-receipt-print', '');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1px;border:0';
+  ownerDocument.body.append(frame);
 
-  printWindow.opener = null;
-  const document = printWindow.document;
-  document.title =
-    receipt.getAttribute('aria-label') || receipt.querySelector('h1')?.textContent?.trim() || '';
-  document.documentElement.lang = receipt.closest('[lang]')?.getAttribute('lang') || '';
-  const style = document.createElement('style');
+  const printWindow = frame.contentWindow;
+  const printDocument = frame.contentDocument;
+  if (!printWindow || !printDocument) {
+    frame.remove();
+    return false;
+  }
+
+  printDocument.title = receipt.querySelector('h1')?.textContent?.trim() || '';
+  printDocument.documentElement.lang = ownerDocument.documentElement.lang;
+  const style = printDocument.createElement('style');
   style.textContent = receiptStyles;
-  document.head.append(style);
-  document.body.append(document.importNode(receipt, true));
+  printDocument.head.append(style);
+  printDocument.body.append(printDocument.importNode(receipt, true));
 
-  printWindow.setTimeout(() => {
-    if (printWindow.closed) return;
-    printWindow.focus();
-    printWindow.print();
-  }, 0);
+  printWindow.addEventListener('afterprint', () => frame.remove(), { once: true });
+  printWindow.focus();
+  printWindow.print();
   return true;
 }
