@@ -1,0 +1,302 @@
+.order-content {
+  --background: var(--ion-color-light);
+  --padding-top: 56px;
+}
+
+.order-shell {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 12px clamp(12px, 3vw, 24px) 24px;
+  color: var(--ion-color-dark);
+}
+
+.panel,
+.order-receipt {
+  margin-bottom: 12px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.18);
+  border-radius: 14px;
+  background: var(--ion-card-background, #fff);
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.title-row,
+.summary-row,
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.summary {
+  border-color: var(--ion-color-primary);
+}
+
+.summary-row {
+  flex-wrap: wrap;
+  margin-top: 6px;
+
+  strong {
+    font-size: clamp(1.45rem, 5vw, 2rem);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.reference,
+small {
+  font-size: 0.8rem;
+}
+
+.search-panel {
+  padding-block: 6px;
+
+  ion-searchbar {
+    padding-inline: 0;
+    --background: var(--ion-color-light);
+    --box-shadow: none;
+    --border-radius: 8px;
+  }
+}
+
+.suggestions,
+.items {
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions {
+  max-height: 230px;
+  overflow: auto;
+}
+
+.suggestion {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(var(--ion-color-primary-rgb), 0.16);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+  }
+
+  strong {
+    flex: 0 0 auto;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+  }
+}
+
+.search-message,
+.empty,
+.error {
+  padding-block: 12px;
+}
+
+.empty {
+  text-align: center;
+
+  ion-icon {
+    font-size: 1.6rem;
+    color: var(--ion-color-primary);
+  }
+}
+
+.items {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px clamp(8px, 2.5vw, 16px);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.26);
+  background: var(--ion-color-light);
+}
+
+.item-name {
+  overflow-wrap: anywhere;
+
+  small {
+    display: block;
+    margin-top: 4px;
+  }
+}
+
+.item-controls {
+  position: relative;
+}
+
+.quantity {
+  display: grid;
+  grid-template-columns: 44px minmax(48px, auto) 44px;
+  align-items: center;
+  gap: 4px;
+
+  span {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.quantity button,
+.remove {
+  display: grid;
+  place-items: center;
+  color: inherit;
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+.quantity button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.35);
+  border-radius: 50%;
+  background: var(--ion-card-background, #fff);
+  font-size: 1.35rem;
+}
+
+.item-subtotal {
+  display: block;
+  padding: 4px 28px 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.remove {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: -5px;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  font-size: 1rem;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 6px;
+  background: var(--ion-color-light);
+
+  ion-button {
+    min-height: 44px;
+    margin: 0;
+    white-space: normal;
+  }
+
+  ion-spinner {
+    width: 16px;
+    margin-inline-end: 6px;
+  }
+}
+
+.error {
+  color: var(--ion-color-danger);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.receipt-header {
+  margin-bottom: 16px;
+
+  p {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.75rem, 2.6vw, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(var(--ion-color-primary-rgb), 0.2);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+th[scope='row'],
+th:first-child {
+  text-align: start;
+}
+
+tfoot {
+  font-weight: 700;
+}
+
+@media print {
+  .order-shell {
+    max-width: none;
+    padding: 0;
+    color: #000;
+  }
+
+  .order-receipt {
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
+  .actions,
+  .receipt-back,
+  .error {
+    display: none;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  tfoot {
+    display: table-row-group;
+  }
+}

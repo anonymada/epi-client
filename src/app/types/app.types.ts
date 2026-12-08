@@ -9,6 +9,7 @@ import {
 import { productSchemaLiteral } from '../schemas/product.schema';
 import { priceSchemaLiteral } from '../schemas/price.schema';
 import { quantitySchemaLiteral } from '../schemas/quantity.schema';
+import { CustomerOrder } from './order.types';
 import { BehaviorSubject } from 'rxjs';
 
 // PRODUCT TYPE DEFINITION
@@ -100,6 +101,7 @@ export type DatabaseCollections = {
   products: ProductCollection;
   prices: PriceCollection;
   quantities: QuantityCollection;
+  orders: RxCollection<CustomerOrder>;
 };
 
 export type Database = RxDatabase<DatabaseCollections>;

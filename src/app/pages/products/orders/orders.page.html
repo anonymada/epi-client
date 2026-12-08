@@ -1,0 +1,203 @@
+<ion-content class="order-content">
+  <main class="order-shell">
+    @if (receipt; as order) {
+      <article #printableReceipt class="order-receipt" aria-labelledby="receipt-title">
+        <header class="receipt-header">
+          <h1 id="receipt-title">{{ 'ORDER.INVOICE' | translate }}</h1>
+          <p>#{{ order.reference }}</p>
+          <p>
+            <time [attr.datetime]="order.createdAt | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'">
+              {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </time>
+          </p>
+        </header>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'ORDER.PRODUCT' | translate }}</th>
+              <th scope="col">{{ 'ORDER.QTY_SHORT' | translate }}</th>
+              <th scope="col">{{ 'ORDER.UNIT_PRICE' | translate }}</th>
+              <th scope="col">{{ 'ORDER.SUBTOTAL' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of order.lines; track line.productId) {
+              <tr>
+                <th scope="row">{{ line.name }}</th>
+                <td>{{ line.quantity }}</td>
+                <td>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+                <td>{{ subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">{{ 'ORDER.TOTAL' | translate }}</th>
+              <td>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </article>
+
+      <div class="actions receipt-actions">
+        <ion-button fill="outline" (click)="reset()">{{ 'ORDER.NEW' | translate }}</ion-button>
+        <ion-button (click)="print()">{{ 'ORDER.PRINT' | translate }}</ion-button>
+      </div>
+      @if (historyOpen) {
+        <ion-button class="receipt-back" fill="clear" (click)="backToOrder()">
+          {{ 'ORDER.BACK' | translate }}
+        </ion-button>
+      }
+    } @else if (historyOpen) {
+      <section class="panel">
+        <div class="title-row">
+          <h1>{{ 'ORDER.HISTORY' | translate }}</h1>
+          <ion-button fill="clear" (click)="backToOrder()">{{
+            'ORDER.BACK' | translate
+          }}</ion-button>
+        </div>
+        @if (historyLoading) {
+          <p role="status">{{ 'ORDER.LOADING' | translate }}</p>
+        } @else if (history?.length === 0) {
+          <p>{{ 'ORDER.HISTORY_EMPTY' | translate }}</p>
+        }
+        @for (order of history; track order.reference) {
+          <button type="button" class="suggestion" (click)="openReceipt(order)">
+            <span
+              >#{{ order.reference }}
+              <small>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small></span
+            >
+            <strong>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+          </button>
+        }
+      </section>
+    } @else {
+      <header class="summary panel">
+        <div class="title-row">
+          <h1>{{ 'ORDER.TITLE' | translate }}</h1>
+          <ion-button fill="clear" size="small" [disabled]="saving" (click)="showHistory()">
+            {{ 'ORDER.HISTORY' | translate }}
+          </ion-button>
+        </div>
+        <div class="summary-row">
+          <span class="reference">#{{ reference }}</span>
+          <strong aria-live="polite">{{ total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+        </div>
+      </header>
+
+      <section class="panel search-panel" [attr.aria-label]="'ORDER.SEARCH' | translate">
+        <ion-searchbar
+          [value]="query"
+          [placeholder]="'ORDER.SEARCH' | translate"
+          [attr.aria-label]="'ORDER.SEARCH' | translate"
+          [disabled]="saving"
+          (ionInput)="search($event.detail.value ?? '')"
+        ></ion-searchbar>
+        @if (query.trim()) {
+          @if (searching || searchError || !suggestions.length) {
+            <p class="search-message" role="status">
+              {{
+                (searching
+                  ? 'ORDER.LOADING'
+                  : searchError
+                    ? 'ORDER.SEARCH_ERROR'
+                    : 'ORDER.NO_MATCH'
+                ) | translate
+              }}
+            </p>
+          } @else {
+            <ul class="suggestions">
+              @for (product of suggestions; track product.productId) {
+                <li>
+                  <button type="button" class="suggestion" (click)="select(product)">
+                    <span>{{ product.name }}</span>
+                    <strong>{{ product.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+
+      <section class="panel items-panel" aria-labelledby="order-items">
+        <h2 id="order-items">{{ 'ORDER.ITEMS' | translate }}</h2>
+        @if (!lines.length) {
+          <div class="empty">
+            <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+            <p>{{ 'ORDER.EMPTY' | translate }}</p>
+          </div>
+        } @else {
+          <ul class="items">
+            @for (line of lines; track line.productId) {
+              <li class="item">
+                <div class="item-name">
+                  <strong>{{ line.name }}</strong>
+                  <small>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</small>
+                </div>
+                <div class="item-controls">
+                  <div
+                    class="quantity"
+                    role="group"
+                    [attr.aria-label]="('ORDER.QUANTITY' | translate) + ' · ' + line.name"
+                  >
+                    <button
+                      type="button"
+                      [disabled]="saving || line.quantity === 1"
+                      (click)="changeQuantity(line, -1)"
+                      [attr.aria-label]="'ORDER.DECREASE' | translate"
+                    >
+                      <ion-icon name="remove" aria-hidden="true"></ion-icon>
+                    </button>
+                    <span>{{ line.quantity }}</span>
+                    <button
+                      type="button"
+                      [disabled]="saving"
+                      (click)="changeQuantity(line, 1)"
+                      [attr.aria-label]="'ORDER.INCREASE' | translate"
+                    >
+                      <ion-icon name="add" aria-hidden="true"></ion-icon>
+                    </button>
+                  </div>
+                  <strong class="item-subtotal">{{
+                    subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2'
+                  }}</strong>
+                  <button
+                    type="button"
+                    class="remove"
+                    [disabled]="saving"
+                    (click)="removeLine(line)"
+                    [attr.aria-label]="('ORDER.REMOVE' | translate) + ' · ' + line.name"
+                  >
+                    <ion-icon name="close" aria-hidden="true"></ion-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        <span class="visually-hidden" aria-live="polite">
+          @if (announcement; as line) {
+            {{ line.name }} · {{ 'ORDER.QUANTITY' | translate }} {{ line.quantity }}
+          }
+        </span>
+      </section>
+
+      <div class="actions">
+        <ion-button fill="outline" [disabled]="saving" (click)="reset()">{{
+          'ORDER.CANCEL' | translate
+        }}</ion-button>
+        <ion-button [disabled]="saving" (click)="validate()">
+          @if (saving) {
+            <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          }
+          {{ (saving ? 'ORDER.SAVING' : 'ORDER.VALIDATE') | translate }}
+        </ion-button>
+      </div>
+    }
+    @if (error) {
+      <p class="error" role="alert">{{ error | translate }}</p>
+    }
+  </main>
+</ion-content>

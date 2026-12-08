@@ -1,71 +1,45 @@
 <ion-content [fullscreen]="true">
-  <ion-grid class="ion-no-margin">
-    <!-- Carte pour le total des produits -->
-    <ion-row>
-      <ion-col>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>{{'PRODUCT.PRODUCTS'| translate}}</ion-card-title>
-          </ion-card-header>
-          <ion-card-content class="ion-text-center">
-            <h1>{{ productsNumber }}</h1>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-      <ion-col>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>
-              {{'PRODUCT.MEANPROFITMARGIN'| translate}}
-            </ion-card-title>
-          </ion-card-header>
-          <ion-card-content class="ion-text-center">
-            <h1>{{ meanProfitMargin }} %</h1>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-    <ion-row class="ion-no-padding">
-      <ion-col>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>
-              {{'PRODUCT.STOCKVALUE'| translate}}
-            </ion-card-title>
-          </ion-card-header>
-          <ion-card-content class="ion-text-center">
-            <h1>{{stockValue | currency : "Ar " : "symbol" : "1.0-0"}}</h1>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
+  <main class="dashboard">
+    <dl class="metrics">
+      <div class="metric">
+        <dt>{{ 'PRODUCT.PRODUCTS' | translate }}</dt>
+        <dd>{{ productsNumber | number }}</dd>
+      </div>
+      <div class="metric">
+        <dt>{{ 'PRODUCT.MEANPROFITMARGIN' | translate }}</dt>
+        <dd>{{ meanProfitMargin | number }} %</dd>
+      </div>
+      <div class="metric metric--value">
+        <dt>{{ 'PRODUCT.STOCKVALUE' | translate }}</dt>
+        <dd>{{ stockValue | currency: 'Ar ' : 'symbol' : '1.0-0' }}</dd>
+      </div>
+    </dl>
 
-    <!-- Carte pour l'évolution des prix -->
-    <ion-row>
-      <ion-col>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Évolution des Prix</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <canvas id="priceChart"></canvas>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
+    <div class="charts">
+      <section class="chart-card chart-card--price">
+        <h2 id="price-chart-title">{{ 'PRODUCT.PRICECHART' | translate }}</h2>
+        <div class="chart">
+          <canvas
+            #priceCanvas
+            role="img"
+            aria-labelledby="price-chart-title"
+            aria-describedby="chart-data-note"
+          ></canvas>
+        </div>
+      </section>
 
-    <!-- Carte pour l'évolution des stocks -->
-    <ion-row>
-      <ion-col>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Évolution des Stocks</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <canvas id="stockChart"></canvas>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      <section class="chart-card chart-card--stock">
+        <h2 id="stock-chart-title">{{ 'PRODUCT.STOCKCHART' | translate }}</h2>
+        <div class="chart">
+          <canvas
+            #stockCanvas
+            role="img"
+            aria-labelledby="stock-chart-title"
+            aria-describedby="chart-data-note"
+          ></canvas>
+        </div>
+      </section>
+    </div>
+    <p class="chart-note" id="chart-data-note">{{ 'PRODUCT.CHARTSAMPLE' | translate }}</p>
+  </main>
 </ion-content>

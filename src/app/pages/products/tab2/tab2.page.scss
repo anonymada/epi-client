@@ -1,44 +1,120 @@
-canvas {
-  width: 100% !important;
-  height: 300px !important;
-}
-
 ion-content {
-  --padding-top: 56px; /* Ajustez selon la hauteur de votre header */
+  --background: var(--ion-color-light);
+  --padding-top: 56px;
 }
 
-/* Style général des cartes */
-ion-card {
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-  margin: 16px 0;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  align-content: center;
+.dashboard {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 28px) 24px;
+  font-family: system-ui, sans-serif;
 }
 
-ion-card-header {
-  padding-top: 0%;
-  margin-top: 0%;
-}
-ion-card-title {
-  align-content: center;
-  white-space: nowrap;
-  color: #2e2d2d; /* Couleur grise pour rendre le titre moins visible */
+.metrics,
+.charts {
+  display: grid;
+  gap: clamp(10px, 2vw, 20px);
 }
 
-ion-card-content h1 {
-  white-space: nowrap; /* Pas de retour à la ligne */
-  overflow: hidden; /* Cache le texte qui dépasse */
-  text-overflow: ellipsis; /* Ajoute "..." si le texte est trop long */
-  max-width: 100%; /* Le texte reste dans la largeur du conteneur */
-  font-size: calc(30px + 1vw); /* Ajustement dynamique de la taille du texte */
-  color: #3b5998;
-  font-weight: bold;
+.metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 clamp(16px, 3vw, 28px);
 }
 
-/* Effet de survol (hover) */
-ion-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+.metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(12px, 2.2vw, 22px);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.16);
+  border-radius: 18px;
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-color-dark);
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.metric--value {
+  grid-column: 1 / -1;
+}
+
+.charts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chart-card {
+  min-width: 0;
+  padding: clamp(12px, 2.4vw, 24px);
+  border: 1px solid #334155;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top right, var(--chart-glow), transparent 65%), #101a2d;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+  color: #f1f5f9;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 700;
+
+    &::before {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--chart-accent);
+      content: '';
+    }
+  }
+}
+
+.chart-card--price {
+  --chart-accent: #5eead4;
+  --chart-glow: #153b46;
+}
+
+.chart-card--stock {
+  --chart-accent: #c4b5fd;
+  --chart-glow: #342b58;
+}
+
+.chart {
+  position: relative;
+  height: clamp(210px, 32vw, 300px);
+}
+
+.chart-note {
+  margin: 14px 2px 0;
+  color: var(--ion-color-dark);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 640px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metric--value {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 800px) {
+  .charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -8,7 +8,7 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { storefront, business } from 'ionicons/icons';
+import { storefront, business, receiptOutline } from 'ionicons/icons';
 import { HearderComponent } from 'src/app/components/hearder/hearder.component';
 
 @Component({
@@ -31,7 +31,7 @@ export class TabsPage {
   currentTitle: any;
 
   constructor() {
-    addIcons({ storefront, business });
+    addIcons({ storefront, business, receiptOutline });
   }
 
   onTabChange(event: any) {
@@ -42,6 +42,9 @@ export class TabsPage {
         break;
       case 'tab2':
         this.currentTitle = 'GLOBAL.HOME';
+        break;
+      case 'orders':
+        this.currentTitle = 'ORDER.TAB';
         break;
       default:
         this.currentTitle = 'TSeNAKO';

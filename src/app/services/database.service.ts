@@ -7,6 +7,7 @@ import { RxDBJsonDumpPlugin } from 'rxdb/plugins/json-dump';
 import { RxDBQueryBuilderPlugin } from 'rxdb/plugins/query-builder';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { RxDBAttachmentsPlugin } from 'rxdb/plugins/attachments';
+import { OrderSchema } from '../schemas/order.schema';
 import {
   Database,
   ProductCollection,
@@ -202,7 +203,7 @@ export class DatabaseService {
           (o, key) => Object.assign(o, { [key]: p[key as keyof typeof p] }),
           {}
         ) as PriceDocument;
-        P.priceRegisteredDate = DATE_NOW;
+        P.priceRegisteredDate = Date.now();
         return this.insert(P);
       },
 
@@ -234,6 +235,7 @@ export class DatabaseService {
     console.log('DatabaseService >> creating collections ...');
 
     const collection = await db.addCollections({
+      orders: { schema: OrderSchema },
       products: {
         schema: ProductSchema,
         methods: productDocMethods,
