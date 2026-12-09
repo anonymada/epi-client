@@ -15,31 +15,39 @@
       </div>
     </dl>
 
-    <div class="charts">
-      <section class="chart-card chart-card--price">
-        <h2 id="price-chart-title">{{ 'PRODUCT.PRICECHART' | translate }}</h2>
+    <div class="charts" [hidden]="!salesLoaded || salesLoadFailed">
+      <section class="chart-card chart-card--sales">
+        <h2 id="sales-chart-title">{{ 'PRODUCT.SALESCHART' | translate }}</h2>
         <div class="chart">
           <canvas
-            #priceCanvas
+            #salesCanvas
             role="img"
-            aria-labelledby="price-chart-title"
+            aria-labelledby="sales-chart-title"
             aria-describedby="chart-data-note"
           ></canvas>
         </div>
       </section>
 
-      <section class="chart-card chart-card--stock">
-        <h2 id="stock-chart-title">{{ 'PRODUCT.STOCKCHART' | translate }}</h2>
+      <section class="chart-card chart-card--revenue">
+        <h2 id="revenue-chart-title">{{ 'PRODUCT.REVENUECHART' | translate }}</h2>
         <div class="chart">
           <canvas
-            #stockCanvas
+            #revenueCanvas
             role="img"
-            aria-labelledby="stock-chart-title"
+            aria-labelledby="revenue-chart-title"
             aria-describedby="chart-data-note"
           ></canvas>
         </div>
       </section>
     </div>
-    <p class="chart-note" id="chart-data-note">{{ 'PRODUCT.CHARTSAMPLE' | translate }}</p>
+    <p class="chart-note" id="chart-data-note" role="status">
+      @if (salesLoadFailed) {
+        {{ 'PRODUCT.SALESLOADERROR' | translate }}
+      } @else if (salesLoaded) {
+        {{ 'PRODUCT.SALESPERIOD' | translate }}
+      } @else {
+        {{ 'PRODUCT.SALESLOADING' | translate }}
+      }
+    </p>
   </main>
 </ion-content>

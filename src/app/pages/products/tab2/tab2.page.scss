@@ -54,6 +54,10 @@ ion-content {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.charts[hidden] {
+  display: none;
+}
+
 .chart-card {
   min-width: 0;
   padding: clamp(12px, 2.4vw, 24px);
@@ -82,12 +86,12 @@ ion-content {
   }
 }
 
-.chart-card--price {
+.chart-card--sales {
   --chart-accent: #5eead4;
   --chart-glow: #153b46;
 }
 
-.chart-card--stock {
+.chart-card--revenue {
   --chart-accent: #c4b5fd;
   --chart-glow: #342b58;
 }
