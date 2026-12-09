@@ -12,7 +12,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IonContent } from '@ionic/angular/standalone';
 import { Chart, ChartOptions, registerables } from 'chart.js';
 import { DatabaseService } from 'src/app/services/database.service';
-import { ProductDocument } from 'src/app/types/app.types';
+import { CustomerOrder } from 'src/app/types/order.types';
+import { Database, ProductDocument } from 'src/app/types/app.types';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 Chart.register(...registerables);
@@ -25,16 +26,19 @@ Chart.register(...registerables);
   imports: [IonContent, TranslateModule, CommonModule],
 })
 export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('priceCanvas') private priceCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('stockCanvas') private stockCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('salesCanvas') private salesCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('revenueCanvas') private revenueCanvas!: ElementRef<HTMLCanvasElement>;
 
   productsNumber = 0;
   stockValue = 0;
   meanProfitMargin = 0;
-  private priceChart?: Chart<'line'>;
-  private stockChart?: Chart<'bar'>;
+  private salesChart?: Chart<'line'>;
+  private revenueChart?: Chart<'bar'>;
+  salesLoaded = false;
+  salesLoadFailed = false;
+  private orders: readonly CustomerOrder[] = [];
   private destroyed = false;
-  db: any;
+  private db!: Database;
 
   constructor(
     private databaseService: DatabaseService,
@@ -43,8 +47,24 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   async ngOnInit() {
-    this.db = await this.databaseService.get();
+    try {
+      this.db = await this.databaseService.get();
+    } catch {
+      if (!this.destroyed) this.salesLoadFailed = true;
+      return;
+    }
     if (this.destroyed) return;
+
+    this.db.orders.find().$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: orders => {
+        this.orders = orders;
+        this.salesLoaded = true;
+        this.updateSalesCharts();
+      },
+      error: () => {
+        this.salesLoadFailed = true;
+      },
+    });
 
     this.db.products
       .listAllProducts()
@@ -57,15 +77,13 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    const monthLabels = this.monthLabels(this.translate.currentLang || 'fr');
-
-    this.priceChart = new Chart(this.priceCanvas.nativeElement, {
+    this.salesChart = new Chart<'line'>(this.salesCanvas.nativeElement, {
       type: 'line',
       data: {
-        labels: monthLabels,
+        labels: [],
         datasets: [
           {
-            data: [10, 12, 8, 14, 15, 10, 16],
+            data: [],
             borderColor: '#5eead4',
             backgroundColor: ({ chart }) => {
               const area = chart.chartArea;
@@ -87,16 +105,16 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           },
         ],
       },
-      options: this.chartOptions(),
+      options: this.chartOptions(true),
     });
 
-    this.stockChart = new Chart(this.stockCanvas.nativeElement, {
+    this.revenueChart = new Chart<'bar'>(this.revenueCanvas.nativeElement, {
       type: 'bar',
       data: {
-        labels: monthLabels,
+        labels: [],
         datasets: [
           {
-            data: [50, 60, 40, 80, 45, 90, 100],
+            data: [],
             backgroundColor: '#a78bfa',
             hoverBackgroundColor: '#ddd6fe',
             borderRadius: 7,
@@ -104,31 +122,58 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           },
         ],
       },
-      options: this.chartOptions(),
+      options: this.chartOptions(false),
     });
 
-    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ lang }) => {
-      const labels = this.monthLabels(lang);
-      for (const chart of [this.priceChart, this.stockChart]) {
-        if (!chart) continue;
-        chart.data.labels = labels;
-        chart.update('none');
-      }
+    this.updateSalesCharts();
+    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.updateSalesCharts();
     });
+  }
+
+  ionViewWillEnter() {
+    this.updateSalesCharts();
   }
 
   ngOnDestroy() {
     this.destroyed = true;
-    this.priceChart?.destroy();
-    this.stockChart?.destroy();
+    this.salesChart?.destroy();
+    this.revenueChart?.destroy();
   }
 
-  private monthLabels(locale: string) {
+  private updateSalesCharts() {
+    if (!this.salesChart || !this.revenueChart) return;
+
+    const now = new Date();
+    const locale = this.translate.currentLang || 'fr';
     const formatter = new Intl.DateTimeFormat(locale, { month: 'short' });
-    return Array.from({ length: 7 }, (_, month) => formatter.format(new Date(2024, month, 1)));
+    const months = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 6 + index, 1);
+      return { label: formatter.format(date), sales: 0, revenueInCents: 0 };
+    });
+
+    for (const order of this.orders) {
+      if (order.createdAt > now.getTime()) continue;
+      const date = new Date(order.createdAt);
+      const monthsAgo =
+        (now.getFullYear() - date.getFullYear()) * 12 + now.getMonth() - date.getMonth();
+      const month = months[6 - monthsAgo];
+      if (!month) continue;
+
+      month.sales++;
+      month.revenueInCents += Math.round(order.total * 100);
+    }
+
+    const labels = months.map(month => month.label);
+    this.salesChart.data.labels = labels;
+    this.salesChart.data.datasets[0].data = months.map(month => month.sales);
+    this.revenueChart.data.labels = labels;
+    this.revenueChart.data.datasets[0].data = months.map(month => month.revenueInCents / 100);
+    this.salesChart.update('none');
+    this.revenueChart.update('none');
   }
 
-  private chartOptions() {
+  private chartOptions(salesCount: boolean) {
     return {
       responsive: true,
       maintainAspectRatio: false,
@@ -138,7 +183,16 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
-        tooltip: { backgroundColor: '#020617', padding: 10, displayColors: false },
+        tooltip: {
+          backgroundColor: '#020617',
+          padding: 10,
+          displayColors: false,
+          callbacks: {
+            label: item => salesCount
+              ? item.formattedValue
+              : `${item.formattedValue} Ar`,
+          },
+        },
       },
       scales: {
         x: {
@@ -150,59 +204,45 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           beginAtZero: true,
           border: { display: false },
           grid: { color: 'rgba(148, 163, 184, 0.22)', drawTicks: false },
-          ticks: { color: '#cbd5e1', maxTicksLimit: 5, padding: 8 },
+          ticks: {
+            color: '#cbd5e1',
+            maxTicksLimit: 5,
+            padding: 8,
+            precision: salesCount ? 0 : undefined,
+          },
         },
       },
     } satisfies ChartOptions<'line' | 'bar'>;
   }
 
-  //calculate the total amount of stock
-  async calculateStockValue(p: ProductDocument[]): Promise<number> {
-    const result = await Promise.all(
-      p.map(
-        async (product) =>
-          (
-            await this.db.prices.getProductPrices(product)
-          )[(await this.db.prices.getProductPrices(product)).length - 1][
-            'buyingPrice'
-          ] *
-          (
-            await this.db.quantities.getProductQuantities(product)
-          )[
-            (await this.db.quantities.getProductQuantities(product)).length - 1
-          ]['stockQuantity']
-      )
+  async calculateStockValue(products: ProductDocument[]): Promise<number> {
+    const values = await Promise.all(
+      products.map(async product => {
+        const [prices, quantities] = await Promise.all([
+          this.db.prices.getProductPrices(product),
+          this.db.quantities.getProductQuantities(product),
+        ]);
+        const price = prices[prices.length - 1]?.buyingPrice ?? 0;
+        const stock = quantities[quantities.length - 1]?.stockQuantity ?? 0;
+        return price * stock;
+      })
     );
-    return result.reduce((acc, num) => acc + num, 0);
+    return values.reduce((sum, value) => sum + value, 0);
   }
 
-  //calculate the mean of prfit margin
-  async calculateMeanProfitMargin(p: ProductDocument[]): Promise<number> {
-    const result = await Promise.all(
-      p.map(
-        async (product) =>
-          (((
-            await this.db.prices.getProductPrices(product)
-          )[(await this.db.prices.getProductPrices(product)).length - 1][
-            'sellingPrice'
-          ] -
-            (
-              await this.db.prices.getProductPrices(product)
-            )[(await this.db.prices.getProductPrices(product)).length - 1][
-              'buyingPrice'
-            ]) /
-            (
-              await this.db.prices.getProductPrices(product)
-            )[(await this.db.prices.getProductPrices(product)).length - 1][
-              'sellingPrice'
-            ]) *
-          100
-      )
+  async calculateMeanProfitMargin(products: ProductDocument[]): Promise<number> {
+    const margins = await Promise.all(
+      products.map(async product => {
+        const prices = await this.db.prices.getProductPrices(product);
+        const price = prices[prices.length - 1];
+        if (!price?.sellingPrice || price.buyingPrice === undefined) return null;
+
+        return ((price.sellingPrice - price.buyingPrice) / price.sellingPrice) * 100;
+      })
     );
-    const resultPercent =
-      result.length === 0
-        ? 0
-        : Math.ceil(result.reduce((acc, num) => acc + num, 0) / result.length);
-    return resultPercent;
+    const validMargins = margins.filter((margin): margin is number => margin !== null);
+    if (!validMargins.length) return 0;
+
+    return Math.ceil(validMargins.reduce((sum, margin) => sum + margin, 0) / validMargins.length);
   }
 }
