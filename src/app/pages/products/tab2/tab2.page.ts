@@ -85,15 +85,7 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           {
             data: [],
             borderColor: '#5eead4',
-            backgroundColor: ({ chart }) => {
-              const area = chart.chartArea;
-              if (!area) return 'transparent';
-
-              const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-              gradient.addColorStop(0, 'rgba(94, 234, 212, 0.32)');
-              gradient.addColorStop(1, 'rgba(94, 234, 212, 0.02)');
-              return gradient;
-            },
+            backgroundColor: 'rgba(94, 234, 212, 0.16)',
             borderWidth: 3,
             tension: 0.35,
             cubicInterpolationMode: 'monotone',
