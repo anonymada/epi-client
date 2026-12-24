@@ -1,3 +1,4 @@
+import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -50,6 +51,7 @@ export class OrdersPage implements OnInit {
   private readonly searches = new Subject<string>();
 
   constructor(
+    private deleteConfirmation: DeleteConfirmationService,
     private orders: OrderService,
     private destroyRef: DestroyRef
   ) {
@@ -110,7 +112,11 @@ export class OrdersPage implements OnInit {
     this.error = '';
   }
 
-  removeLine(line: OrderLine) {
+  async removeLine(line: OrderLine) {
+    if (this.saving) return;
+    const confirmed = await this.deleteConfirmation.confirm('ORDER.CONFIRM_REMOVE', { name: line.name });
+    if (!confirmed || this.saving || !this.lines.includes(line)) return;
+
     this.lines = this.lines.filter(item => item !== line);
     this.announcement = { ...line, quantity: 0 };
     this.error = '';
@@ -120,7 +126,11 @@ export class OrdersPage implements OnInit {
     return orderTotal([line]);
   }
 
-  reset() {
+  async reset() {
+    if (this.saving) return;
+    if (this.lines.length && !(await this.deleteConfirmation.confirm('ORDER.CONFIRM_RESET'))) return;
+    if (this.saving) return;
+
     this.lines = [];
     this.reference = this.newReference();
     this.receipt = undefined;

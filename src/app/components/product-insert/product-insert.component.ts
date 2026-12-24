@@ -1,3 +1,4 @@
+import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DatabaseService } from 'src/app/services/database.service';
@@ -100,6 +101,7 @@ export class ProductInsertComponent implements OnInit {
   isAddingCategory = false;
 
   constructor(
+    private deleteConfirmation: DeleteConfirmationService,
     private databaseService: DatabaseService,
     private formBuilder: FormBuilder,
     private editModalController: ModalController,
@@ -270,6 +272,8 @@ export class ProductInsertComponent implements OnInit {
   }
 
   async delete(item: ProductDocument) {
+    if (!(await this.deleteConfirmation.confirm())) return;
+
     this.db.products.deleteProduct(item).then(() => {
       this.editModalController.dismiss(null, 'cancel');
     });

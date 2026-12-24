@@ -114,6 +114,8 @@
     "TOTAL": "Fitambarany",
     "DECREASE": "Hampihena ny isa",
     "INCREASE": "Hampitombo ny isa",
+    "CONFIRM_REMOVE": "Hanala an’i « {{name}} » amin’ny kaomandy ankehitriny ve?",
+    "CONFIRM_RESET": "Hamafa ny andalana rehetra amin’ny kaomandy ankehitriny ve?",
     "REMOVE": "Hanala",
     "EMPTY": "Tsy misy entana ao amin’ity kaomandy ity.",
     "NO_MATCH": "Tsy misy entana mifanaraka amin’io anarana na famantarana io.",

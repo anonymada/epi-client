@@ -1,3 +1,4 @@
+import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { Component, OnInit } from '@angular/core';
 import { DatabaseService } from '../../services/database.service';
 import { CommonModule } from '@angular/common';
@@ -66,6 +67,7 @@ export class ProductsListComponent implements OnInit {
   db: any;
 
   constructor(
+    private deleteConfirmation: DeleteConfirmationService,
     private databaseService: DatabaseService,
     private editModalController: ModalController,
     private statsModalController: ModalController
@@ -108,8 +110,11 @@ export class ProductsListComponent implements OnInit {
   }
 
   async bulkDelete() {
-    this.db.products
-      .bulkDeleteProduct(this.productToDelete)
+    const selected = [...this.productToDelete];
+    if (!selected.length || !(await this.deleteConfirmation.confirm())) return;
+
+    await this.db.products
+      .bulkDeleteProduct(selected)
       .then((val: { error: string | any[] }) => {
         if (val.error.length == 0) {
           this.productToDelete = [];

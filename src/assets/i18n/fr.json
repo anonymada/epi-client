@@ -114,6 +114,8 @@
     "TOTAL": "Total",
     "DECREASE": "Diminuer la quantité",
     "INCREASE": "Augmenter la quantité",
+    "CONFIRM_REMOVE": "Retirer « {{name}} » de la commande en cours ?",
+    "CONFIRM_RESET": "Supprimer toutes les lignes de la commande en cours ?",
     "REMOVE": "Retirer",
     "EMPTY": "Aucun produit dans cette commande.",
     "NO_MATCH": "Aucun produit disponible avec ce nom ou cet identifiant.",

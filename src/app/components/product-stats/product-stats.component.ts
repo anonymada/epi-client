@@ -1,3 +1,4 @@
+import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import {
   Component,
   DestroyRef,
@@ -83,6 +84,7 @@ export class ProductStatsComponent implements OnInit, OnDestroy {
   selectedValue: 'soldQuantity' | 'buyingPrice' = 'soldQuantity';
 
   constructor(
+    private deleteConfirmation: DeleteConfirmationService,
     private statsModalController: ModalController,
     private editModalController: ModalController,
     private databaseService: DatabaseService,
@@ -180,7 +182,7 @@ export class ProductStatsComponent implements OnInit, OnDestroy {
   }
 
   async delete(item: ProductDocument) {
-    if (!this.db) return;
+    if (!this.db || !(await this.deleteConfirmation.confirm())) return;
 
     await this.db.products.deleteProduct(item);
     await this.statsModalController.dismiss(null, 'cancel');
