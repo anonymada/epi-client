@@ -1,14 +1,17 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule, formatDate } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { DatabaseService } from 'src/app/services/database.service';
 import { addIcons } from 'ionicons';
-import {
-  arrowBack,
-  trashBin,
-  barChartOutline,
-  createOutline,
-} from 'ionicons/icons';
+import { arrowBack, trashBin, createOutline } from 'ionicons/icons';
 import {
   ModalController,
   IonIcon,
@@ -28,10 +31,12 @@ import {
   IonSelectOption,
   IonFooter,
 } from '@ionic/angular/standalone';
-import { ProductDocument } from 'src/app/types/app.types';
-import { TranslateModule } from '@ngx-translate/core';
+import { Database, PriceDocument, ProductDocument } from 'src/app/types/app.types';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Chart, registerables } from 'chart.js';
-import 'chartjs-adapter-date-fns';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { combineLatest, startWith } from 'rxjs';
+import { CustomerOrder } from 'src/app/types/order.types';
 import { ProductInsertComponent } from '../product-insert/product-insert.component';
 
 @Component({
@@ -61,41 +66,113 @@ import { ProductInsertComponent } from '../product-insert/product-insert.compone
     FormsModule,
   ],
 })
-export class ProductStatsComponent implements OnInit {
+export class ProductStatsComponent implements OnInit, OnDestroy {
   @Input() item!: ProductDocument;
-  profitMarginPercent: number = 0;
-  productStockValue: number = 0;
-  productChart: any;
-  stockQuantity: number = 0;
-  db: any;
-  selectedValue = 'soldQuantity';
+  @ViewChild('productCanvas', { static: true })
+  private productCanvas!: ElementRef<HTMLCanvasElement>;
+  private productChart?: Chart<'line'>;
+  private destroyed = false;
+  stockQuantity = 0;
+  soldQuantity = 0;
+  sellingPrice = 0;
+  readonly defaultImage = 'assets/images/products.png';
+  productImage = this.defaultImage;
+  statsLoadFailed = false;
+  private db?: Database;
+  private months: { label: string; soldQuantity: number; buyingPrice: number }[] = [];
+  selectedValue: 'soldQuantity' | 'buyingPrice' = 'soldQuantity';
 
   constructor(
     private statsModalController: ModalController,
     private editModalController: ModalController,
-    private databaseService: DatabaseService
+    private databaseService: DatabaseService,
+    private translate: TranslateService,
+    private destroyRef: DestroyRef
   ) {
     Chart.register(...registerables);
     addIcons({ arrowBack, trashBin, createOutline });
   }
 
   async ngOnInit() {
-    this.db = await this.databaseService.get();
-
-    this.productStockValue = await this.calculateStockValue(this.item);
-    this.profitMarginPercent = await this.calulateProfitMarginPercent(
-      this.item
-    );
-
-    //la dernière quantité en stock
-    this.stockQuantity = (
-      await this.db.quantities.getProductQuantities(this.item)
-    )[(await this.db.quantities.getProductQuantities(this.item)).length - 1][
-      'stockQuantity'
-    ];
-
-    //afficher le graphique des quantités vendues
+    this.updateMonthlyStats([], []);
     this.displayEvolutionChart();
+    void this.loadImage();
+
+    try {
+      this.db = await this.databaseService.get();
+      if (this.destroyed) return;
+
+      const idProduct = this.item.idProduct;
+      combineLatest([
+        this.db.quantities.find({
+          selector: { idProduct },
+          sort: [{ quantityRegisteredDate: 'asc' }],
+        }).$,
+        this.db.prices.find({ selector: { idProduct }, sort: [{ priceRegisteredDate: 'asc' }] }).$,
+        this.db.orders.find().$,
+        this.translate.onLangChange.pipe(startWith(null)),
+      ])
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: ([quantities, prices, orders]) => {
+            this.stockQuantity = quantities[quantities.length - 1]?.stockQuantity ?? 0;
+            this.sellingPrice = prices[prices.length - 1]?.sellingPrice ?? 0;
+            this.updateMonthlyStats(prices, orders);
+            this.displayEvolutionChart();
+          },
+          error: () => {
+            this.statsLoadFailed = true;
+          },
+        });
+    } catch {
+      if (!this.destroyed) this.statsLoadFailed = true;
+    }
+  }
+
+  private async loadImage() {
+    if (!this.item.getAttachment(this.item.idProduct)) return;
+
+    try {
+      const image = await this.item.getImage(this.item.idProduct);
+      if (!this.destroyed) this.productImage = image || this.defaultImage;
+    } catch {
+      this.productImage = this.defaultImage;
+    }
+  }
+
+  private updateMonthlyStats(prices: readonly PriceDocument[], orders: readonly CustomerOrder[]) {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat(this.translate.currentLang || 'fr', {
+      month: 'short',
+    });
+    this.months = Array.from({ length: 7 }, (_, index) => ({
+      label: formatter.format(new Date(now.getFullYear(), now.getMonth() - 6 + index, 1)),
+      soldQuantity: 0,
+      buyingPrice: 0,
+    }));
+
+    for (const price of prices) {
+      const month = this.months[this.monthIndex(now, price.priceRegisteredDate)];
+      if (month && price.buyingPrice != null) month.buyingPrice = price.buyingPrice;
+    }
+
+    for (const order of orders) {
+      const month = this.months[this.monthIndex(now, order.createdAt)];
+      if (!month) continue;
+
+      for (const line of order.lines) {
+        if (line.productId === this.item.idProduct) month.soldQuantity += line.quantity;
+      }
+    }
+
+    this.soldQuantity = this.months.reduce((total, month) => total + month.soldQuantity, 0);
+  }
+
+  private monthIndex(now: Date, timestamp: number | undefined): number {
+    if (timestamp === undefined || timestamp > now.getTime()) return -1;
+
+    const date = new Date(timestamp);
+    return 6 + (date.getFullYear() - now.getFullYear()) * 12 + date.getMonth() - now.getMonth();
   }
 
   close() {
@@ -103,79 +180,79 @@ export class ProductStatsComponent implements OnInit {
   }
 
   async delete(item: ProductDocument) {
-    this.db.products.deleteProduct(item).then(() => {
-      this.editModalController.dismiss(null, 'cancel');
-    });
+    if (!this.db) return;
+
+    await this.db.products.deleteProduct(item);
+    await this.statsModalController.dismiss(null, 'cancel');
   }
 
-  displayEvolutionChart(event?: CustomEvent) {
-    if (event) {
-      if (event!.detail.value === 'buyingPrice') {
-        this.db.prices.getProductPrices(this.item).then(async (p: any) => {
-          const x = await p.map((P: { [x: string]: any }) =>
-            this.formatDateFromTimestamp(P['priceRegisteredDate'])
-          );
-          const y = await p.map((P: { [x: string]: any }) => P['sellingPrice']);
-          this.createChart(x, y);
-        });
-      } else if (event!.detail.value === 'soldQuantity') {
-        this.db.quantities
-          .getProductQuantities(this.item)
-          .then(async (p: any) => {
-            const x = await p.map((P: { [x: string]: any }) =>
-              this.formatDateFromTimestamp(P['quantityRegisteredDate'])
-            );
-            const y = await p.map(
-              (P: { [x: string]: any }) => P['soldQuantity']
-            );
-
-            this.createChart(x, y);
-          });
-      }
-    } else {
-      this.db.quantities
-        .getProductQuantities(this.item)
-        .then(async (p: any) => {
-          const x = await p.map((P: { [x: string]: any }) =>
-            this.formatDateFromTimestamp(P['quantityRegisteredDate'])
-          );
-          const y = await p.map((P: { [x: string]: any }) => P['soldQuantity']);
-
-          this.createChart(x, y);
-        });
-    }
+  ngOnDestroy() {
+    this.destroyed = true;
+    this.productChart?.destroy();
   }
-  // Création du graphique d'évolution
-  createChart(X: any, Y: any) {
-    const ctx = document.getElementById('productChart') as HTMLCanvasElement;
+
+  displayEvolutionChart() {
+    const labels = this.months.map(month => month.label);
+    const data = this.months.map(month => month[this.selectedValue]);
     if (this.productChart) {
-      this.productChart.destroy();
+      this.productChart.data.labels = labels;
+      this.productChart.data.datasets[0].data = data;
+      this.productChart.update('none');
+      return;
     }
-    this.productChart = new Chart(ctx, {
-      type: 'line', // Type de graphique (ici une courbe)
+
+    this.productChart = new Chart(this.productCanvas.nativeElement, {
+      type: 'line',
       data: {
-        labels: X,
+        labels,
         datasets: [
           {
-            data: Y,
-            borderColor: 'blue',
+            data,
+            borderColor: '#5eead4',
+            backgroundColor: 'rgba(94, 234, 212, 0.16)',
+            borderWidth: 3,
+            tension: 0.35,
+            cubicInterpolationMode: 'monotone',
+            fill: true,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#5eead4',
+            pointBorderColor: '#101a2d',
           },
         ],
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
+        animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? false
+          : { duration: 450 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#020617',
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: item =>
+                this.selectedValue === 'buyingPrice'
+                  ? `${item.formattedValue} Ar`
+                  : item.formattedValue,
+            },
+          },
+        },
         scales: {
           x: {
-            type: 'time', // Type d'axe temporel
-            time: {
-              unit: 'day', // Choisir l'unité de temps (par exemple, jour, mois, année)
-              displayFormats: {
-                day: 'MMM d', // Format affiché sur l'axe des abscisses
-              },
-            },
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#cbd5e1', maxRotation: 0, padding: 7 },
           },
           y: {
             beginAtZero: true,
+            border: { display: false },
+            grid: { color: 'rgba(148, 163, 184, 0.22)', drawTicks: false },
+            ticks: { color: '#cbd5e1', maxTicksLimit: 5, padding: 8 },
           },
         },
       },
@@ -191,49 +268,5 @@ export class ProductStatsComponent implements OnInit {
       },
     });
     editModal.present();
-  }
-  async calculateStockValue(p: ProductDocument): Promise<number> {
-    const result =
-      (await this.db.prices.getProductPrices(p))[
-        (await this.db.prices.getProductPrices(p)).length - 1
-      ]['buyingPrice'] *
-      (await this.db.quantities.getProductQuantities(p))[
-        (await this.db.quantities.getProductQuantities(p)).length - 1
-      ]['stockQuantity'];
-
-    return result;
-  }
-
-  async calulateProfitMarginPercent(p: ProductDocument): Promise<number> {
-    const result =
-      (((await this.db.prices.getProductPrices(p))[
-        (await this.db.prices.getProductPrices(p)).length - 1
-      ]['sellingPrice'] -
-        (await this.db.prices.getProductPrices(p))[
-          (await this.db.prices.getProductPrices(p)).length - 1
-        ]['buyingPrice']) /
-        (await this.db.prices.getProductPrices(p))[
-          (await this.db.prices.getProductPrices(p)).length - 1
-        ]['sellingPrice']) *
-      100;
-
-    return Math.round(result);
-  }
-
-  range(start: number, end: number, step: number = 1): number[] {
-    const result = [];
-    for (let i = start; i < end; i += step) {
-      result.push(i);
-    }
-    return result;
-  }
-
-  formatDateFromTimestamp(timestamp: number): string {
-    const date = new Date(timestamp);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
   }
 }

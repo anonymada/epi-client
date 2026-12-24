@@ -1,44 +1,114 @@
-canvas {
-  width: 100% !important;
-  height: 300px !important;
+:host {
+  --stats-background: #0b1220;
+  --stats-surface: #101a2d;
+  --stats-text: #f1f5f9;
+  --stats-accent: #5eead4;
 }
 
 ion-content {
-  --padding-top: 56px; /* Ajustez selon la hauteur de votre header */
+  --background: var(--stats-background);
+  --color: var(--stats-text);
 }
 
-/* Style général des cartes */
+ion-toolbar,
 ion-card {
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-  margin: 16px 0;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  align-content: center;
+  --background: var(--stats-surface);
+  --color: var(--stats-text);
 }
 
-ion-card-header {
-  padding-top: 0%;
-  margin-top: 0%;
+ion-button {
+  --color: var(--stats-text);
 }
+
+ion-col {
+  min-width: 0;
+}
+
+ion-card {
+  margin: 8px 0;
+  border: 1px solid #334155;
+  border-radius: 18px;
+}
+
 ion-card-title {
-  align-content: center;
-  white-space: nowrap;
-  color: #2e2d2d; /* Couleur grise pour rendre le titre moins visible */
+  --color: var(--stats-text);
+  overflow-wrap: anywhere;
 }
 
 ion-card-content h1 {
-  white-space: nowrap; /* Pas de retour à la ligne */
-  overflow: hidden; /* Cache le texte qui dépasse */
-  text-overflow: ellipsis; /* Ajoute "..." si le texte est trop long */
-  max-width: 100%; /* Le texte reste dans la largeur du conteneur */
-  font-size: calc(30px + 1vw); /* Ajustement dynamique de la taille du texte */
-  color: #3b5998;
-  font-weight: bold;
+  color: var(--stats-accent);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
-/* Effet de survol (hover) */
-ion-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+.chart-card {
+  border-radius: 22px;
+
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--stats-accent);
+      content: '';
+    }
+  }
+}
+
+ion-select {
+  --border-color: #64748b;
+  --highlight-color-focused: var(--stats-accent);
+  color: var(--stats-text);
+  margin-bottom: 18px;
+}
+
+.chart {
+  position: relative;
+  height: clamp(210px, 32vw, 300px);
+}
+
+.product-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+
+  img {
+    width: clamp(64px, 24%, 120px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+}
+
+.product-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    white-space: pre-line;
+  }
+
+  dl {
+    margin-block: 8px 0;
+  }
+
+  dt {
+    color: #cbd5e1;
+  }
+
+  dd {
+    margin: 0 0 6px;
+    font-weight: 600;
+  }
+}
+
+.chart-note {
+  margin-top: 10px;
+  color: #cbd5e1;
 }
