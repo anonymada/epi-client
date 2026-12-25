@@ -34,10 +34,10 @@ import { AppSettingsComponent } from '../app-settings/app-settings.component';
   `,
 })
 class KebabOptionsComponent {
-  private readonly popover = inject(PopoverController);
+  private readonly popoverController = inject(PopoverController);
 
   choose(mode: 'currency' | 'preferences') {
-    void this.popover.dismiss(mode);
+    void this.popoverController.dismiss(mode);
   }
 }
 

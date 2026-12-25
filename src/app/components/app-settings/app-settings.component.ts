@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -7,14 +7,22 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonSelect,
-  IonSelectOption,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
+  IonToggle,
   IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { cameraOutline, imageOutline, trashOutline } from 'ionicons/icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
+import { CurrencySettingsComponent } from './currency-settings.component';
 import { AppPreferences, AppSettingsService } from 'src/app/services/app-settings.service';
 
 @Component({
@@ -31,8 +39,13 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
     IonContent,
     IonHeader,
     IonInput,
-    IonSelect,
-    IonSelectOption,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonListHeader,
+    IonNote,
+    IonToggle,
     IonTitle,
     IonToolbar,
   ],
@@ -40,46 +53,38 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
 export class AppSettingsComponent implements OnInit {
   private readonly settings = inject(AppSettingsService);
   private readonly deleteConfirmation = inject(DeleteConfirmationService);
-  private readonly modal = inject(ModalController);
-  draft!: AppPreferences;
-  settingsCurrencyCount = 0;
-  currencyName = '';
-  currencySymbol = '';
-  currencyError = '';
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly modalController = inject(ModalController);
+  draft!: Pick<AppPreferences, 'theme' | 'company'>;
+  openingCurrencies = false;
   logoError = false;
   loadingLogo = false;
   saveError = false;
 
+  constructor() {
+    addIcons({ cameraOutline, imageOutline, trashOutline });
+  }
+
   ngOnInit() {
-    const current = this.settings.settings();
-    this.settingsCurrencyCount = current.currencies.length;
-    this.draft = {
-      ...current,
-      currencies: [...current.currencies],
-      company: { ...current.company },
-    };
+    const { theme, company } = this.settings.settings();
+    this.draft = { theme, company: { ...company } };
   }
 
   close() {
-    void this.modal.dismiss();
+    void this.host.nativeElement.closest('ion-modal')?.dismiss();
   }
 
-  addCurrency() {
-    const name = this.currencyName.trim();
-    const symbol = this.currencySymbol.trim();
-    if (!name || !symbol) {
-      this.currencyError = 'SETTINGS.CURRENCY_REQUIRED';
-      return;
+  async openCurrencies() {
+    if (this.openingCurrencies) return;
+    this.openingCurrencies = true;
+    try {
+      const modal = await this.modalController.create({ component: CurrencySettingsComponent });
+      const dismissed = modal.onDidDismiss();
+      await modal.present();
+      await dismissed;
+    } finally {
+      this.openingCurrencies = false;
     }
-    if (this.draft.currencies.some(currency => currency.symbol === symbol)) {
-      this.currencyError = 'SETTINGS.CURRENCY_DUPLICATE';
-      return;
-    }
-
-    this.draft.currencies.push({ name, symbol });
-    this.currencyName = '';
-    this.currencySymbol = '';
-    this.currencyError = '';
   }
 
   async selectLogo(input: HTMLInputElement) {
@@ -122,16 +127,11 @@ export class AppSettingsComponent implements OnInit {
   save() {
     if (this.loadingLogo) return;
 
-    if (this.currencyName.trim() || this.currencySymbol.trim()) {
-      this.addCurrency();
-      if (this.currencyError) return;
-    }
-
     this.saveError = false;
     try {
       this.draft.company.name = this.draft.company.name.trim();
       this.draft.company.phone = this.draft.company.phone.trim();
-      this.settings.save(this.draft);
+      this.settings.save({ ...this.settings.settings(), ...this.draft });
       this.close();
     } catch {
       this.saveError = true;
