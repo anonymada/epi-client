@@ -18,7 +18,7 @@
           <p>#{{ order.reference }}</p>
           <p>
             <time [attr.datetime]="order.createdAt | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'">
-              {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              {{ order.createdAt | date: 'short' : undefined : language.current().code }}
             </time>
           </p>
         </header>
@@ -37,15 +37,15 @@
               <tr>
                 <th scope="row">{{ line.name }}</th>
                 <td>{{ line.quantity }}</td>
-                <td>{{ line.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
-                <td>{{ subtotal(line) | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
+                <td>{{ line.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
+                <td>{{ subtotal(line) | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr>
               <th scope="row" colspan="3">{{ 'ORDER.TOTAL' | translate }}</th>
-              <td>{{ order.total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
+              <td>{{ order.total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
             </tr>
           </tfoot>
         </table>
@@ -83,9 +83,9 @@
           <button type="button" class="suggestion" (click)="openReceipt(order)">
             <span
               >#{{ order.reference }}
-              <small>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small></span
+              <small>{{ order.createdAt | date: 'short' : undefined : language.current().code }}</small></span
             >
-            <strong>{{ order.total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
+            <strong>{{ order.total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
           </button>
         }
       </section>
@@ -99,7 +99,7 @@
         </div>
         <div class="summary-row">
           <span class="reference">#{{ reference }}</span>
-          <strong aria-live="polite">{{ total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
+          <strong aria-live="polite">{{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
         </div>
       </header>
 
@@ -129,7 +129,7 @@
                 <li>
                   <button type="button" class="suggestion" (click)="select(product)">
                     <span>{{ product.name }}</span>
-                    <strong>{{ product.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
+                    <strong>{{ product.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
                   </button>
                 </li>
               }
@@ -151,7 +151,7 @@
               <li class="item">
                 <div class="item-name">
                   <strong>{{ line.name }}</strong>
-                  <small>{{ line.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</small>
+                  <small>{{ line.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</small>
                 </div>
                 <div class="item-controls">
                   <div
@@ -178,7 +178,7 @@
                     </button>
                   </div>
                   <strong class="item-subtotal">{{
-                    subtotal(line) | number: '1.0-2'
+                    subtotal(line) | number: '1.0-2' : language.current().code
                   }}&nbsp;{{ settings.currency().symbol }}</strong>
                   <button
                     type="button"

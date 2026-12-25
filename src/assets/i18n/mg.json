@@ -21,6 +21,7 @@
     "DRAGDROP": "Batao ary Alatsao eto",
     "EDIT": "Manova",
     "ENGLISH": "Anglisy",
+    "UNEXPECTED_ERROR": "Nisy olana tsy nampoizina.",
     "ERROR": "Misy olana ",
     "FEMME": "Vavy",
     "FILTER": "Sivana",
@@ -74,6 +75,8 @@
   },
   "PRODUCT": {
     "BUYINGPRICE": "Fividianana",
+    "BULK_DELETED": "Vokatra {{count}} voafafa.",
+    "BULK_DELETE_ERROR": "Tsy afaka namafa ireo vokatra voafantina.",
     "CATEGORY": "Sokajy",
     "CONDITIONNINGTYPE": "Famarana",
     "DESCRIPTION": "Famaritana",
@@ -98,6 +101,7 @@
     "STOCKQUANTITY": "Tahiry",
     "STOCKVALUE": "Sandan'ny tahiry",
     "SUPPLYQUANTITY": "Vinidy farany",
+    "PRODUCT_IMAGE": "Sarin’ny vokatra",
     "TOTALNUMBER": "Entana"
   },
   "SETTINGS": {

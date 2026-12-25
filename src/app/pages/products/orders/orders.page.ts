@@ -1,3 +1,4 @@
+import { LanguageService } from 'src/app/services/language.service';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { CommonModule } from '@angular/common';
@@ -36,6 +37,7 @@ import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/type
 })
 export class OrdersPage implements OnInit {
   readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @ViewChild('printableReceipt') private printableReceipt?: ElementRef<HTMLElement>;
 
   reference = this.newReference();

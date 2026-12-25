@@ -1,33 +1,28 @@
 <ion-button
-  (click)="presentPopover($event)"
+  (click)="open($event)"
+  [attr.aria-label]="'GLOBAL.LANG' | translate"
   fill="clear"
   shape="round"
   size="medium"
 >
-  <span class="fi fi-{{ langSelected }}"></span>
+  <span [class]="'fi fi-' + language.current().flag" aria-hidden="true"></span>
 </ion-button>
-<ion-popover
-  #popover
-  [isOpen]="isOpen"
-  (didDismiss)="isOpen = false"
-  [dismissOnSelect]="true"
-  size="auto"
->
+
+<ion-popover size="auto">
   <ng-template>
     <ion-content>
-      <ion-list
-        lines="none"
-        class="ion-no-padding"
-        *ngFor="let lang of langDict | keyvalue"
-      >
-        <ion-item
-          [button]="true"
-          [detail]="false"
-          (click)="langPicker(lang.key)"
-        >
-          <ion-icon class="fi fi-{{ lang.key }}"></ion-icon>&nbsp;
-          {{ lang.value | translate }}
-        </ion-item>
+      <ion-list lines="none" class="ion-no-padding">
+        @for (option of languages; track option.code) {
+          <ion-item
+            [button]="true"
+            [detail]="false"
+            [attr.aria-current]="option.code === language.current().code ? 'true' : null"
+            (click)="select(option)"
+          >
+            <span slot="start" [class]="'fi fi-' + option.flag" aria-hidden="true"></span>
+            <span [attr.lang]="option.code">{{ option.name }}</span>
+          </ion-item>
+        }
       </ion-list>
     </ion-content>
   </ng-template>

@@ -3,15 +3,15 @@
     <dl class="metrics">
       <div class="metric">
         <dt>{{ 'PRODUCT.PRODUCTS' | translate }}</dt>
-        <dd>{{ productsNumber | number }}</dd>
+        <dd>{{ productsNumber | number: undefined : language.current().code }}</dd>
       </div>
       <div class="metric">
         <dt>{{ 'PRODUCT.MEANPROFITMARGIN' | translate }}</dt>
-        <dd>{{ meanProfitMargin | number }} %</dd>
+        <dd>{{ meanProfitMargin | number: undefined : language.current().code }} %</dd>
       </div>
       <div class="metric metric--value">
         <dt>{{ 'PRODUCT.STOCKVALUE' | translate }}</dt>
-        <dd>{{ stockValue | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</dd>
+        <dd>{{ stockValue | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</dd>
       </div>
     </dl>
 

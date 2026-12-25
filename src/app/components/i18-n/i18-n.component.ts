@@ -1,61 +1,26 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import {
-  IonButton,
-  IonPopover,
-  IonContent,
-  IonList,
-  IonItem,
-  IonIcon,
-} from '@ionic/angular/standalone';
+import { Component, inject, ViewChild } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { IonButton, IonContent, IonItem, IonList, IonPopover } from '@ionic/angular/standalone';
+import { appLanguages, LanguageService } from 'src/app/services/language.service';
 
 @Component({
   selector: 'app-i18-n',
   templateUrl: './i18-n.component.html',
   styleUrls: ['./i18-n.component.scss'],
   standalone: true,
-  imports: [
-    IonIcon,
-    IonItem,
-    IonList,
-    IonContent,
-    IonPopover,
-    IonButton,
-    CommonModule,
-    TranslateModule,
-  ],
+  imports: [IonItem, IonList, IonContent, IonPopover, IonButton, TranslateModule],
 })
-export class I18NComponent implements OnInit {
-  @ViewChild('popover') popover: { event: Event } | undefined;
-  isOpen = false;
-  langDict = {
-    fr: 'GLOBAL.FRENCH',
-    mg: 'GLOBAL.MALAGASY',
-  };
+export class I18NComponent {
+  @ViewChild(IonPopover) private popover?: IonPopover;
+  readonly language = inject(LanguageService);
+  readonly languages = appLanguages;
 
-  langSelected: any;
-
-  constructor(public translate: TranslateService) {
-    console.log(this.langSelected);
+  open(event: MouseEvent) {
+    void this.popover?.present(event);
   }
 
-  ngOnInit(): void {
-    if (localStorage['language'] == undefined) {
-      this.langPicker('fr');
-    } else {
-      this.langPicker(localStorage['language']);
-    }
-  }
-
-  langPicker(lang: any) {
-    this.translate.use(lang);
-    this.langSelected = lang;
-    localStorage['language'] = lang;
-  }
-
-  presentPopover(e: Event) {
-    this.popover!.event = e;
-    this.isOpen = true;
+  select(language: (typeof appLanguages)[number]) {
+    this.language.setLanguage(language);
+    void this.popover?.dismiss();
   }
 }

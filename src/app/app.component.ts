@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { LanguageService } from './services/language.service';
 import { AppSettingsService } from './services/app-settings.service';
 import { ErrorToastComponent } from './components/error-toast/error-toast.component';
 
@@ -12,5 +13,6 @@ import { ErrorToastComponent } from './components/error-toast/error-toast.compon
 export class AppComponent {
   constructor() {
     inject(AppSettingsService);
+    inject(LanguageService);
   }
 }

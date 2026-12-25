@@ -8,6 +8,7 @@ import {
   IonContent,
 } from '@ionic/angular/standalone';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { TranslateService } from '@ngx-translate/core';
 import { camera } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 
@@ -22,7 +23,7 @@ export class PhotoComponent {
   @Output() newPhoto = new EventEmitter<string>();
   @Input() fabTitle: string = '';
 
-  constructor() {
+  constructor(private translate: TranslateService) {
     addIcons({ camera });
   }
 
@@ -30,10 +31,10 @@ export class PhotoComponent {
     Camera.getPhoto({
       resultType: CameraResultType.DataUrl,
       source: CameraSource.Camera,
-      promptLabelHeader: 'Image du Produit',
-      promptLabelPhoto: 'Gallerie',
-      promptLabelPicture: 'Appareil photo',
-      promptLabelCancel: 'Annuler',
+      promptLabelHeader: this.translate.instant('PRODUCT.PRODUCT_IMAGE'),
+      promptLabelPhoto: this.translate.instant('GLOBAL.GALLERY'),
+      promptLabelPicture: this.translate.instant('GLOBAL.ADDPHOTO'),
+      promptLabelCancel: this.translate.instant('GLOBAL.CANCEL'),
       quality: 100,
       height: 75,
       width: 75,

@@ -21,6 +21,7 @@
     "DRAGDROP": "Glisser-Déposer un fichier",
     "EDIT": "Editer ",
     "ENGLISH": "Anglais",
+    "UNEXPECTED_ERROR": "Une erreur inattendue s’est produite.",
     "ERROR": "Erreur ",
     "FEMME": "Femme",
     "FILTER": "Filtre",
@@ -74,6 +75,8 @@
   },
   "PRODUCT": {
     "BUYINGPRICE": "Achat",
+    "BULK_DELETED": "{{count}} produits supprimés.",
+    "BULK_DELETE_ERROR": "Impossible de supprimer les produits sélectionnés.",
     "CATEGORY": "Catégorie",
     "CONDITIONNINGTYPE": "Conditionnement",
     "DESCRIPTION": "Description",
@@ -98,6 +101,7 @@
     "STOCKQUANTITY": "En stock",
     "STOCKVALUE": "Valeur des stocks",
     "SUPPLYQUANTITY": "Commandée ",
+    "PRODUCT_IMAGE": "Image du produit",
     "TOTALNUMBER": "Produits"
   },
   "SETTINGS": {

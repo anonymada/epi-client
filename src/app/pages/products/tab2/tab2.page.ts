@@ -1,3 +1,4 @@
+import { LanguageService } from 'src/app/services/language.service';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { CommonModule } from '@angular/common';
 import { inject,
@@ -28,6 +29,7 @@ Chart.register(...registerables);
 })
 export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
   readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @ViewChild('salesCanvas') private salesCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('revenueCanvas') private revenueCanvas!: ElementRef<HTMLCanvasElement>;
 
@@ -159,6 +161,8 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const labels = months.map(month => month.label);
+    this.salesChart.options.locale = locale;
+    this.revenueChart.options.locale = locale;
     this.salesChart.data.labels = labels;
     this.salesChart.data.datasets[0].data = months.map(month => month.sales);
     this.revenueChart.data.labels = labels;

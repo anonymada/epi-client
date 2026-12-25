@@ -1,3 +1,4 @@
+import { LanguageService } from 'src/app/services/language.service';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { inject,
@@ -70,6 +71,7 @@ import { ProductInsertComponent } from '../product-insert/product-insert.compone
 })
 export class ProductStatsComponent implements OnInit, OnDestroy {
   readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @Input() item!: ProductDocument;
   @ViewChild('productCanvas', { static: true })
   private productCanvas!: ElementRef<HTMLCanvasElement>;
@@ -201,6 +203,7 @@ export class ProductStatsComponent implements OnInit, OnDestroy {
     if (this.productChart) {
       this.productChart.data.labels = labels;
       this.productChart.data.datasets[0].data = data;
+      this.productChart.options.locale = this.translate.currentLang || 'fr';
       this.productChart.update('none');
       return;
     }
@@ -226,6 +229,7 @@ export class ProductStatsComponent implements OnInit, OnDestroy {
         ],
       },
       options: {
+        locale: this.translate.currentLang || 'fr',
         responsive: true,
         maintainAspectRatio: false,
         animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches
