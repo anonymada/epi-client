@@ -1,12 +1,6 @@
 <ion-header class="ion-no-border" [translucent]="true">
   <ion-toolbar color="primary">
-    <ion-button
-      slot="start"
-      type="button"
-      color="dark"
-      fill="clear"
-      (click)="close()"
-    >
+    <ion-button slot="start" type="button" fill="clear" (click)="close()">
       <ion-icon size="large" name="arrow-back" slot="icon-only"></ion-icon>
     </ion-button>
     <ion-title class="ion-text-center">
@@ -14,14 +8,38 @@
     </ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content [fullscreen]="true">
+<ion-content>
   <ion-grid class="ion-no-margin">
     <ion-row>
       <ion-col>
         <ion-card>
+          <ion-card-content class="product-summary">
+            <img [src]="productImage" [alt]="item.name" (error)="productImage = defaultImage" />
+            <div class="product-info">
+              <p *ngIf="item.description">{{ item.description }}</p>
+              <dl>
+                <ng-container *ngIf="item.category">
+                  <dt>{{ 'PRODUCT.CATEGORY' | translate }}</dt>
+                  <dd>{{ item.category }}</dd>
+                </ng-container>
+                <ng-container *ngIf="item.conditionningType">
+                  <dt>{{ 'PRODUCT.CONDITIONNINGTYPE' | translate }}</dt>
+                  <dd>{{ item.conditionningType }}</dd>
+                </ng-container>
+                <dt>{{ 'PRODUCT.PRICE' | translate }} {{ 'PRODUCT.SELLINGPRICE' | translate }}</dt>
+                <dd>{{ sellingPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</dd>
+              </dl>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+    <ion-row class="product-metrics">
+      <ion-col>
+        <ion-card>
           <ion-card-header>
             <ion-card-title class="ion-text-wrap">
-              {{ "PRODUCT.STOCKQUANTITY" | translate }}
+              {{ 'PRODUCT.STOCKQUANTITY' | translate }}
             </ion-card-title>
           </ion-card-header>
           <ion-card-content class="ion-text-center">
@@ -33,21 +51,21 @@
         <ion-card>
           <ion-card-header>
             <ion-card-title>
-              {{ "PRODUCT.SOLDQUANTITY" | translate }}
+              {{ 'PRODUCT.SOLDLASTSEVENMONTHS' | translate }}
             </ion-card-title>
           </ion-card-header>
           <ion-card-content class="ion-text-center">
-            <h1></h1>
+            <h1>{{ soldQuantity }}</h1>
           </ion-card-content>
         </ion-card>
       </ion-col>
     </ion-row>
     <ion-row>
       <ion-col>
-        <ion-card>
+        <ion-card class="chart-card">
           <ion-card-header>
             <ion-card-title>
-              {{ "PRODUCT.EVOLUTION" | translate }}
+              {{ 'PRODUCT.EVOLUTION' | translate }}
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
@@ -55,19 +73,23 @@
               interface="popover"
               label-placement="floating"
               fill="outline"
-              [(ngModel)]="selectedValue"
-              (ionChange)="displayEvolutionChart($event)"
+              [ngModel]="selectedValue"
+              (ngModelChange)="selectedValue = $event; displayEvolutionChart()"
             >
               <ion-select-option value="buyingPrice">
-                {{ "PRODUCT.PRICE" | translate }}
-                {{ "PRODUCT.BUYINGPRICE" | translate }}
+                {{ 'PRODUCT.PRICE' | translate }}
+                {{ 'PRODUCT.BUYINGPRICE' | translate }}
               </ion-select-option>
               <ion-select-option value="soldQuantity">
-                {{ "PRODUCT.QUANTITY" | translate }}
-                {{ "PRODUCT.SOLDQUANTITY" | translate }}
+                {{ 'PRODUCT.QUANTITY' | translate }}
+                {{ 'PRODUCT.SOLDQUANTITY' | translate }}
               </ion-select-option>
             </ion-select>
-            <canvas id="productChart"></canvas>
+            <div class="chart">
+              <canvas #productCanvas></canvas>
+            </div>
+            <p class="chart-note">{{ 'PRODUCT.STATSPERIOD' | translate }}</p>
+            <p *ngIf="statsLoadFailed" role="status">{{ 'PRODUCT.STATSLOADERROR' | translate }}</p>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -75,15 +97,8 @@
   </ion-grid>
 </ion-content>
 <ion-footer>
-  <ion-toolbar color="primary">
-    <ion-button
-      size="large"
-      slot="end"
-      type="button"
-      fill="clear"
-      color="dark"
-      (click)="delete(item)"
-    >
+  <ion-toolbar>
+    <ion-button size="large" slot="end" type="button" fill="clear" (click)="delete(item)">
       <ion-icon name="trash-bin"> </ion-icon>
     </ion-button>
     <ion-button
@@ -91,7 +106,6 @@
       slot="start"
       type="button"
       fill="clear"
-      color="dark"
       (click)="showEditProduct(item)"
     >
       <ion-icon name="create-outline"></ion-icon>

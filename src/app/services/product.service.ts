@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, firstValueFrom } from 'rxjs';
 import { DatabaseService } from './database.service';
@@ -14,7 +15,8 @@ export class ProductService {
 
   constructor(
     private databaseService: DatabaseService,
-    private errorHandler: ErrorHandlingService
+    private errorHandler: ErrorHandlingService,
+    private translate: TranslateService
   ) {
     this.initializeDatabase();
   }
@@ -53,7 +55,7 @@ export class ProductService {
       await this.db.prices.insertPrice(productData);
       await this.db.quantities.insertQuantity(productData);
 
-      this.errorHandler.handleSuccess('Produit créé avec succès');
+      this.errorHandler.handleSuccess(this.translate.instant('GLOBAL.SAVED'));
       return product;
     } catch (error) {
       this.errorHandler.handleError(error, 'ProductService.createProduct');
@@ -76,7 +78,7 @@ export class ProductService {
       await this.db.prices.insertPrice(productData);
       await this.db.quantities.insertQuantity(productData);
 
-      this.errorHandler.handleSuccess('Produit modifié avec succès');
+      this.errorHandler.handleSuccess(this.translate.instant('GLOBAL.UPDATED'));
       return product;
     } catch (error) {
       this.errorHandler.handleError(error, 'ProductService.updateProduct');
@@ -87,7 +89,7 @@ export class ProductService {
   async deleteProduct(product: ProductDocument): Promise<boolean> {
     try {
       await this.db.products.deleteProduct(product);
-      this.errorHandler.handleSuccess('Produit supprimé avec succès');
+      this.errorHandler.handleSuccess(this.translate.instant('GLOBAL.DELETED'));
       return true;
     } catch (error) {
       this.errorHandler.handleError(error, 'ProductService.deleteProduct');
@@ -99,10 +101,10 @@ export class ProductService {
     try {
       const result = await this.db.products.bulkDeleteProduct(productIds);
       if (result.error.length === 0) {
-        this.errorHandler.handleSuccess(`${productIds.length} produits supprimés`);
+        this.errorHandler.handleSuccess(this.translate.instant('PRODUCT.BULK_DELETED', { count: productIds.length }));
         return true;
       } else {
-        this.errorHandler.handleError('Erreur lors de la suppression en masse');
+        this.errorHandler.handleError(this.translate.instant('PRODUCT.BULK_DELETE_ERROR'));
         return false;
       }
     } catch (error) {

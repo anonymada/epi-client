@@ -63,7 +63,6 @@ ion-content {
   padding: clamp(12px, 2.4vw, 24px);
   border: 1px solid #334155;
   border-radius: 22px;
-  background: radial-gradient(ellipse at top right, var(--chart-glow), transparent 65%), #101a2d;
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
   color: #f1f5f9;
 
@@ -88,12 +87,10 @@ ion-content {
 
 .chart-card--sales {
   --chart-accent: #5eead4;
-  --chart-glow: #153b46;
 }
 
 .chart-card--revenue {
   --chart-accent: #c4b5fd;
-  --chart-glow: #342b58;
 }
 
 .chart {

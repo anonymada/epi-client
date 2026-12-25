@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ 'SETTINGS.TITLE' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">{{ 'GLOBAL.CLOSE' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-list>
+    <ion-item>
+      <ion-toggle
+        [checked]="draft.theme === 'dark'"
+        (ionChange)="draft.theme = $event.detail.checked ? 'dark' : 'light'"
+      >
+        {{ 'SETTINGS.DARK_MODE' | translate }}
+      </ion-toggle>
+    </ion-item>
+    <ion-item
+      [button]="true"
+      [detail]="true"
+      [disabled]="openingCurrencies"
+      (click)="openCurrencies()"
+    >
+      {{ 'SETTINGS.CURRENCIES' | translate }}
+    </ion-item>
+  </ion-list>
+
+  <ion-list>
+    <ion-list-header>{{ 'SETTINGS.COMPANY' | translate }}</ion-list-header>
+    <ion-note class="invoice-note">{{ 'SETTINGS.INVOICE_NOTE' | translate }}</ion-note>
+
+    <ion-item lines="none">
+      <ion-checkbox
+        slot="start"
+        [(ngModel)]="draft.company.showName"
+        [attr.aria-label]="'SETTINGS.SHOW_NAME' | translate"
+      ></ion-checkbox>
+      <ion-input
+        [label]="'SETTINGS.COMPANY_NAME' | translate"
+        label-placement="stacked"
+        [maxlength]="80"
+        [(ngModel)]="draft.company.name"
+      ></ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-checkbox
+        slot="start"
+        [(ngModel)]="draft.company.showPhone"
+        [attr.aria-label]="'SETTINGS.SHOW_PHONE' | translate"
+      ></ion-checkbox>
+      <ion-input
+        [label]="'SETTINGS.PHONE' | translate"
+        label-placement="stacked"
+        type="tel"
+        [maxlength]="40"
+        [(ngModel)]="draft.company.phone"
+      ></ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-checkbox
+        slot="start"
+        [(ngModel)]="draft.company.showLogo"
+        [attr.aria-label]="'SETTINGS.SHOW_LOGO' | translate"
+      ></ion-checkbox>
+      <ion-label>
+        {{ 'SETTINGS.LOGO' | translate }}
+        @if (draft.company.logo) {
+          <img class="logo-preview" [src]="draft.company.logo" alt="" />
+        }
+      </ion-label>
+      <ion-buttons slot="end">
+        <ion-button
+          fill="clear"
+          [disabled]="loadingLogo"
+          (click)="cameraInput.click()"
+          [attr.aria-label]="'GLOBAL.ADDPHOTO' | translate"
+        >
+          <ion-icon name="camera-outline" slot="icon-only" aria-hidden="true"></ion-icon>
+        </ion-button>
+        <ion-button
+          fill="clear"
+          [disabled]="loadingLogo"
+          (click)="logoInput.click()"
+          [attr.aria-label]="'SETTINGS.IMPORT_LOGO' | translate"
+        >
+          <ion-icon name="image-outline" slot="icon-only" aria-hidden="true"></ion-icon>
+        </ion-button>
+        @if (draft.company.logo) {
+          <ion-button
+            fill="clear"
+            [disabled]="loadingLogo"
+            (click)="resetLogo()"
+            [attr.aria-label]="'SETTINGS.RESET_LOGO' | translate"
+          >
+            <ion-icon name="trash-outline" slot="icon-only" aria-hidden="true"></ion-icon>
+          </ion-button>
+        }
+      </ion-buttons>
+    </ion-item>
+    <input
+      #cameraInput
+      type="file"
+      accept="image/*"
+      capture="environment"
+      hidden
+      (change)="selectLogo(cameraInput)"
+    />
+    <input #logoInput type="file" accept="image/*" hidden (change)="selectLogo(logoInput)" />
+    @if (logoError) {
+      <p class="invoice-note" role="alert">{{ 'SETTINGS.LOGO_ERROR' | translate }}</p>
+    }
+  </ion-list>
+
+  @if (saveError) {
+    <p role="alert">{{ 'SETTINGS.SAVE_ERROR' | translate }}</p>
+  }
+  <ion-button expand="block" [disabled]="loadingLogo" (click)="save()">{{
+    'GLOBAL.SAVE' | translate
+  }}</ion-button>
+</ion-content>

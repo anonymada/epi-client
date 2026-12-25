@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject } from 'rxjs';
 
 export interface AppError {
@@ -16,7 +17,7 @@ export class ErrorHandlingService {
   private errorsSubject = new BehaviorSubject<AppError[]>([]);
   public errors$ = this.errorsSubject.asObservable();
 
-  constructor() {}
+  constructor(private translate: TranslateService) {}
 
   handleError(error: any, context?: string): void {
     const appError: AppError = {
@@ -89,7 +90,7 @@ export class ErrorHandlingService {
       return error.error.message;
     }
     
-    return 'Une erreur inattendue s\'est produite';
+    return this.translate.instant('GLOBAL.UNEXPECTED_ERROR');
   }
 
   private generateId(): string {

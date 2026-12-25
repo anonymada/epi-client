@@ -33,14 +33,17 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+@import "@ionic/angular/css/palettes/dark.class.css";
 @import "animate.css";
 @import "node_modules/flag-icons/css/flag-icons.min.css";
 
 ion-content {
   --background: linear-gradient(to bottom, #d1daee, #bdbdcf);
 }
+:where(.ion-palette-dark) ion-content {
+  --background: var(--ion-color-light);
+}
+
 html {
   --ion-dynamic-font: var(--ion-dynamic-font);
   --ion-font-family: "Comic Sans MS";

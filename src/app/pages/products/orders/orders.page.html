@@ -3,11 +3,22 @@
     @if (receipt; as order) {
       <article #printableReceipt class="order-receipt" aria-labelledby="receipt-title">
         <header class="receipt-header">
+          @if (settings.settings().company; as company) {
+            @if (company.showLogo && company.logo) {
+              <img class="receipt-logo" [src]="company.logo" alt="" />
+            }
+            @if (company.showName && company.name) {
+              <p class="receipt-company-name">{{ company.name }}</p>
+            }
+            @if (company.showPhone && company.phone) {
+              <p>{{ 'SETTINGS.PHONE' | translate }} {{ company.phone }}</p>
+            }
+          }
           <h1 id="receipt-title">{{ 'ORDER.INVOICE' | translate }}</h1>
           <p>#{{ order.reference }}</p>
           <p>
             <time [attr.datetime]="order.createdAt | date: 'yyyy-MM-ddTHH:mm:ssZZZZZ'">
-              {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              {{ order.createdAt | date: 'short' : undefined : language.current().code }}
             </time>
           </p>
         </header>
@@ -26,29 +37,35 @@
               <tr>
                 <th scope="row">{{ line.name }}</th>
                 <td>{{ line.quantity }}</td>
-                <td>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
-                <td>{{ subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+                <td>{{ line.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
+                <td>{{ subtotal(line) | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr>
               <th scope="row" colspan="3">{{ 'ORDER.TOTAL' | translate }}</th>
-              <td>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+              <td>{{ order.total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</td>
             </tr>
           </tfoot>
         </table>
       </article>
 
       <div class="actions receipt-actions">
-        <ion-button fill="outline" (click)="reset()">{{ 'ORDER.NEW' | translate }}</ion-button>
-        <ion-button (click)="print()">{{ 'ORDER.PRINT' | translate }}</ion-button>
-      </div>
-      @if (historyOpen) {
-        <ion-button class="receipt-back" fill="clear" (click)="backToOrder()">
-          {{ 'ORDER.BACK' | translate }}
+        <ion-button (click)="reset()">{{ 'ORDER.NEW' | translate }}</ion-button>
+        @if (historyOpen) {
+          <ion-button fill="outline" (click)="backToOrder()">
+            {{ 'ORDER.BACK' | translate }}
+          </ion-button>
+        }
+        <ion-button fill="outline" (click)="print()">{{ 'ORDER.PRINT' | translate }}</ion-button>
+        <ion-button fill="outline" [disabled]="exportingImage" (click)="exportImage('save')">
+          {{ 'ORDER.DOWNLOAD_IMAGE' | translate }}
         </ion-button>
-      }
+        <ion-button fill="outline" [disabled]="exportingImage" (click)="exportImage('share')">
+          {{ 'ORDER.SHARE_IMAGE' | translate }}
+        </ion-button>
+      </div>
     } @else if (historyOpen) {
       <section class="panel">
         <div class="title-row">
@@ -66,9 +83,9 @@
           <button type="button" class="suggestion" (click)="openReceipt(order)">
             <span
               >#{{ order.reference }}
-              <small>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small></span
+              <small>{{ order.createdAt | date: 'short' : undefined : language.current().code }}</small></span
             >
-            <strong>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+            <strong>{{ order.total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
           </button>
         }
       </section>
@@ -82,7 +99,7 @@
         </div>
         <div class="summary-row">
           <span class="reference">#{{ reference }}</span>
-          <strong aria-live="polite">{{ total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+          <strong aria-live="polite">{{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
         </div>
       </header>
 
@@ -112,7 +129,7 @@
                 <li>
                   <button type="button" class="suggestion" (click)="select(product)">
                     <span>{{ product.name }}</span>
-                    <strong>{{ product.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+                    <strong>{{ product.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
                   </button>
                 </li>
               }
@@ -134,7 +151,7 @@
               <li class="item">
                 <div class="item-name">
                   <strong>{{ line.name }}</strong>
-                  <small>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</small>
+                  <small>{{ line.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</small>
                 </div>
                 <div class="item-controls">
                   <div
@@ -161,8 +178,8 @@
                     </button>
                   </div>
                   <strong class="item-subtotal">{{
-                    subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2'
-                  }}</strong>
+                    subtotal(line) | number: '1.0-2' : language.current().code
+                  }}&nbsp;{{ settings.currency().symbol }}</strong>
                   <button
                     type="button"
                     class="remove"

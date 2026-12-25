@@ -1,0 +1,33 @@
+ion-content {
+  --background: var(--ion-color-light);
+}
+
+ion-list {
+  margin-bottom: 16px;
+}
+
+.invoice-note {
+  display: block;
+  margin: 6px 16px;
+}
+
+ion-checkbox[slot='start'] {
+  --size: 18px;
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  inline-size: 24px;
+  margin: 0;
+  margin-inline-end: 6px;
+  padding-block: 5px;
+}
+
+.logo-preview {
+  display: block;
+  width: 84px;
+  max-width: 100%;
+  height: 56px;
+  margin-top: 6px;
+  object-fit: contain;
+  object-position: left center;
+}

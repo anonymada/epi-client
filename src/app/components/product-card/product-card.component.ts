@@ -1,5 +1,7 @@
+import { LanguageService } from 'src/app/services/language.service';
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { inject, Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import {
   IonCard,
   IonThumbnail,
@@ -49,6 +51,8 @@ import { TranslateModule } from '@ngx-translate/core';
   ],
 })
 export class ProductCardComponent implements OnInit {
+  readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @Input() item!: ProductDocument;
   @Input() cardId!: string;
   @Output() shortPress = new EventEmitter();

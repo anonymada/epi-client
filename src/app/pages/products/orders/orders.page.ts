@@ -1,5 +1,8 @@
+import { LanguageService } from 'src/app/services/language.service';
+import { AppSettingsService } from 'src/app/services/app-settings.service';
+import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   IonButton,
@@ -14,6 +17,7 @@ import { add, close, remove, receiptOutline } from 'ionicons/icons';
 import { catchError, map, of, Subject, switchMap, timer } from 'rxjs';
 import { OrderService } from 'src/app/services/order.service';
 import { printReceipt } from './print-receipt';
+import { exportReceiptImage } from './receipt-image';
 import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/types/order.types';
 
 @Component({
@@ -32,6 +36,8 @@ import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/type
   ],
 })
 export class OrdersPage implements OnInit {
+  readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @ViewChild('printableReceipt') private printableReceipt?: ElementRef<HTMLElement>;
 
   reference = this.newReference();
@@ -44,12 +50,14 @@ export class OrdersPage implements OnInit {
   historyLoading = false;
   searching = false;
   saving = false;
+  exportingImage = false;
   searchError = false;
   error = '';
   announcement?: OrderLine;
   private readonly searches = new Subject<string>();
 
   constructor(
+    private deleteConfirmation: DeleteConfirmationService,
     private orders: OrderService,
     private destroyRef: DestroyRef
   ) {
@@ -110,7 +118,11 @@ export class OrdersPage implements OnInit {
     this.error = '';
   }
 
-  removeLine(line: OrderLine) {
+  async removeLine(line: OrderLine) {
+    if (this.saving) return;
+    const confirmed = await this.deleteConfirmation.confirm('ORDER.CONFIRM_REMOVE', { name: line.name });
+    if (!confirmed || this.saving || !this.lines.includes(line)) return;
+
     this.lines = this.lines.filter(item => item !== line);
     this.announcement = { ...line, quantity: 0 };
     this.error = '';
@@ -120,7 +132,11 @@ export class OrdersPage implements OnInit {
     return orderTotal([line]);
   }
 
-  reset() {
+  async reset() {
+    if (this.saving) return;
+    if (this.lines.length && !(await this.deleteConfirmation.confirm('ORDER.CONFIRM_RESET'))) return;
+    if (this.saving) return;
+
     this.lines = [];
     this.reference = this.newReference();
     this.receipt = undefined;
@@ -176,6 +192,27 @@ export class OrdersPage implements OnInit {
   print() {
     const receipt = this.printableReceipt?.nativeElement;
     this.error = receipt && printReceipt(receipt) ? '' : 'ORDER.PRINT_ERROR';
+  }
+
+  async exportImage(action: 'save' | 'share') {
+    const element = this.printableReceipt?.nativeElement;
+    const order = this.receipt;
+    if (!element || !order || this.exportingImage) return;
+
+    this.error = '';
+    this.exportingImage = true;
+    try {
+      const result = await exportReceiptImage(element, order.reference, action);
+      if (this.receipt === order && result === 'unsupported') {
+        this.error = 'ORDER.SHARE_UNAVAILABLE';
+      }
+    } catch (error) {
+      if (this.receipt === order && !(error instanceof DOMException && error.name === 'AbortError')) {
+        this.error = action === 'save' ? 'ORDER.DOWNLOAD_IMAGE_ERROR' : 'ORDER.SHARE_IMAGE_ERROR';
+      }
+    } finally {
+      this.exportingImage = false;
+    }
   }
 
   private newReference(): string {

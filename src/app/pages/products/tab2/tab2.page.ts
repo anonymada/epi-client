@@ -1,5 +1,7 @@
+import { LanguageService } from 'src/app/services/language.service';
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { CommonModule } from '@angular/common';
-import {
+import { inject,
   AfterViewInit,
   Component,
   DestroyRef,
@@ -26,6 +28,8 @@ Chart.register(...registerables);
   imports: [IonContent, TranslateModule, CommonModule],
 })
 export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
+  readonly settings = inject(AppSettingsService);
+  readonly language = inject(LanguageService);
   @ViewChild('salesCanvas') private salesCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('revenueCanvas') private revenueCanvas!: ElementRef<HTMLCanvasElement>;
 
@@ -85,15 +89,7 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           {
             data: [],
             borderColor: '#5eead4',
-            backgroundColor: ({ chart }) => {
-              const area = chart.chartArea;
-              if (!area) return 'transparent';
-
-              const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-              gradient.addColorStop(0, 'rgba(94, 234, 212, 0.32)');
-              gradient.addColorStop(1, 'rgba(94, 234, 212, 0.02)');
-              return gradient;
-            },
+            backgroundColor: 'rgba(94, 234, 212, 0.16)',
             borderWidth: 3,
             tension: 0.35,
             cubicInterpolationMode: 'monotone',
@@ -165,6 +161,8 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const labels = months.map(month => month.label);
+    this.salesChart.options.locale = locale;
+    this.revenueChart.options.locale = locale;
     this.salesChart.data.labels = labels;
     this.salesChart.data.datasets[0].data = months.map(month => month.sales);
     this.revenueChart.data.labels = labels;
@@ -190,7 +188,7 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           callbacks: {
             label: item => salesCount
               ? item.formattedValue
-              : `${item.formattedValue} Ar`,
+              : `${item.formattedValue} ${this.settings.currency().symbol}`,
           },
         },
       },

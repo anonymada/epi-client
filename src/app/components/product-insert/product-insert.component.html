@@ -21,7 +21,7 @@
     </ng-template>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content class="product-form-content">
   <form [formGroup]="productForm" (ngSubmit)="save()">
     <div *ngIf="false">
       <ion-input type="text" formControlName="idProduct"></ion-input>
@@ -152,7 +152,7 @@
             <img src="../../../assets/images/money.png" />
           </ion-thumbnail>
           <ion-title class="ion-text-center">
-            {{ "PRODUCT.PRICE" | translate }} {{ uniteMonetaire }}
+            {{ "PRODUCT.PRICE" | translate }} ({{ settings.currency().symbol }})
           </ion-title>
         </ion-item>
         <div slot="content">

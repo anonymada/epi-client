@@ -227,6 +227,11 @@ small {
   }
 }
 
+.receipt-actions {
+  position: static;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .error {
   color: var(--ion-color-danger);
 }
@@ -247,6 +252,18 @@ small {
     margin-top: 4px;
     overflow-wrap: anywhere;
   }
+}
+
+.receipt-logo {
+  display: block;
+  width: auto;
+  max-width: 140px;
+  max-height: 64px;
+  margin-bottom: 8px;
+}
+
+.receipt-company-name {
+  font-weight: 700;
 }
 
 table {
@@ -287,7 +304,6 @@ tfoot {
   }
 
   .actions,
-  .receipt-back,
   .error {
     display: none;
   }
