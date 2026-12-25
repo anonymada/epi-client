@@ -11,6 +11,17 @@ ion-list {
   margin: 6px 16px;
 }
 
+ion-checkbox[slot='start'] {
+  --size: 18px;
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  inline-size: 24px;
+  margin: 0;
+  margin-inline-end: 6px;
+  padding-block: 5px;
+}
+
 .logo-preview {
   display: block;
   width: 84px;
