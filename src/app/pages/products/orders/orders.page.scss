@@ -227,6 +227,11 @@ small {
   }
 }
 
+.receipt-actions {
+  position: static;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .error {
   color: var(--ion-color-danger);
 }
@@ -287,7 +292,6 @@ tfoot {
   }
 
   .actions,
-  .receipt-back,
   .error {
     display: none;
   }

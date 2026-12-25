@@ -41,14 +41,20 @@
       </article>
 
       <div class="actions receipt-actions">
-        <ion-button fill="outline" (click)="reset()">{{ 'ORDER.NEW' | translate }}</ion-button>
-        <ion-button (click)="print()">{{ 'ORDER.PRINT' | translate }}</ion-button>
-      </div>
-      @if (historyOpen) {
-        <ion-button class="receipt-back" fill="clear" (click)="backToOrder()">
-          {{ 'ORDER.BACK' | translate }}
+        <ion-button (click)="reset()">{{ 'ORDER.NEW' | translate }}</ion-button>
+        @if (historyOpen) {
+          <ion-button fill="outline" (click)="backToOrder()">
+            {{ 'ORDER.BACK' | translate }}
+          </ion-button>
+        }
+        <ion-button fill="outline" (click)="print()">{{ 'ORDER.PRINT' | translate }}</ion-button>
+        <ion-button fill="outline" [disabled]="exportingImage" (click)="exportImage('save')">
+          {{ 'ORDER.DOWNLOAD_IMAGE' | translate }}
         </ion-button>
-      }
+        <ion-button fill="outline" [disabled]="exportingImage" (click)="exportImage('share')">
+          {{ 'ORDER.SHARE_IMAGE' | translate }}
+        </ion-button>
+      </div>
     } @else if (historyOpen) {
       <section class="panel">
         <div class="title-row">

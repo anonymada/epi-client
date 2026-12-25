@@ -42,6 +42,20 @@ ion-card-content h1 {
   overflow-wrap: anywhere;
 }
 
+.product-metrics {
+  ion-col {
+    display: flex;
+  }
+
+  ion-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+}
+
 .chart-card {
   border-radius: 22px;
 
