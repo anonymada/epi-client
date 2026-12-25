@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -7,10 +7,6 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonItem,
-  IonList,
-  IonRadio,
-  IonRadioGroup,
   IonSelect,
   IonSelectOption,
   IonTitle,
@@ -35,10 +31,6 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
     IonContent,
     IonHeader,
     IonInput,
-    IonItem,
-    IonList,
-    IonRadio,
-    IonRadioGroup,
     IonSelect,
     IonSelectOption,
     IonTitle,
@@ -46,8 +38,6 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
   ],
 })
 export class AppSettingsComponent implements OnInit {
-  @Input() mode: 'currency' | 'preferences' = 'preferences';
-
   private readonly settings = inject(AppSettingsService);
   private readonly deleteConfirmation = inject(DeleteConfirmationService);
   private readonly modal = inject(ModalController);
@@ -132,20 +122,16 @@ export class AppSettingsComponent implements OnInit {
   save() {
     if (this.loadingLogo) return;
 
-    if (this.mode === 'preferences' && (this.currencyName.trim() || this.currencySymbol.trim())) {
+    if (this.currencyName.trim() || this.currencySymbol.trim()) {
       this.addCurrency();
       if (this.currencyError) return;
     }
 
     this.saveError = false;
     try {
-      if (this.mode === 'currency') {
-        this.settings.selectCurrency(this.draft.currencySymbol);
-      } else {
-        this.draft.company.name = this.draft.company.name.trim();
-        this.draft.company.phone = this.draft.company.phone.trim();
-        this.settings.save(this.draft);
-      }
+      this.draft.company.name = this.draft.company.name.trim();
+      this.draft.company.phone = this.draft.company.phone.trim();
+      this.settings.save(this.draft);
       this.close();
     } catch {
       this.saveError = true;
