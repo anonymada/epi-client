@@ -132,7 +132,7 @@
     "CONFIRM_RESET_LOGO": "Firmenlogo entfernen?",
     "LOGO_ERROR": "Wählen Sie ein gültiges Bild mit höchstens 10 MB.",
     "SAVE_ERROR": "Einstellungen konnten nicht gespeichert werden.",
-    "CURRENCY_NOTE": "Die gewählte Währung ändert das angezeigte Symbol. Beträge werden nicht umgerechnet."
+    "CURRENCY_NOTE": "Die gewählte Währung ändert das angezeigte Symbol. Beträge werden nicht umgerechnet. Unter Einstellungen → Währungen verwalten können Sie eine Währung hinzufügen."
   },
   "ORDER": {
     "TAB": "Bestellungen",

@@ -132,7 +132,7 @@
     "CONFIRM_RESET_LOGO": "Retirer le logo de l’entreprise ?",
     "LOGO_ERROR": "Choisissez une image valide de 10 Mo maximum.",
     "SAVE_ERROR": "Impossible d’enregistrer les réglages.",
-    "CURRENCY_NOTE": "La devise sélectionnée change le symbole affiché. Les montants ne sont pas convertis."
+    "CURRENCY_NOTE": "La devise sélectionnée change le symbole affiché. Les montants ne sont pas convertis. Pour ajouter une devise, ouvrez Paramétrage → Gérer les devises."
   },
   "ORDER": {
     "TAB": "Commandes",

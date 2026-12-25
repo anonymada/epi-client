@@ -132,7 +132,7 @@
     "CONFIRM_RESET_LOGO": "¿Quitar el logotipo de la empresa?",
     "LOGO_ERROR": "Elige una imagen válida de hasta 10 MB.",
     "SAVE_ERROR": "No se pudieron guardar los ajustes.",
-    "CURRENCY_NOTE": "La moneda seleccionada cambia el símbolo que se muestra. Los importes no se convierten."
+    "CURRENCY_NOTE": "La moneda seleccionada cambia el símbolo que se muestra. Los importes no se convierten. Para añadir una moneda, ve a Ajustes → Gestionar monedas."
   },
   "ORDER": {
     "TAB": "Pedidos",

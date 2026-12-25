@@ -132,7 +132,7 @@
     "CONFIRM_RESET_LOGO": "Remove the company logo?",
     "LOGO_ERROR": "Choose a valid image up to 10 MB.",
     "SAVE_ERROR": "Could not save settings.",
-    "CURRENCY_NOTE": "The selected currency changes the displayed symbol. Amounts are not converted."
+    "CURRENCY_NOTE": "The selected currency changes the displayed symbol. Amounts are not converted. To add a currency, go to Settings → Manage currencies."
   },
   "ORDER": {
     "TAB": "Orders",

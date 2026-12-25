@@ -132,7 +132,7 @@
     "CONFIRM_RESET_LOGO": "Hanala ny famantaran’ny orinasa ve?",
     "LOGO_ERROR": "Misafidiana sary manan-kery tsy mihoatra ny 10 Mo.",
     "SAVE_ERROR": "Tsy afaka nitahiry ny fikirana.",
-    "CURRENCY_NOTE": "Miova ny mariky ny vola aseho. Tsy avadika ny sandan’ny vola."
+    "CURRENCY_NOTE": "Miova ny mariky ny vola aseho. Tsy avadika ny sandan’ny vola. Raha hanampy vola, sokafy ny Fikirana → Hitantana ny vola."
   },
   "ORDER": {
     "TAB": "Kaomandy",
