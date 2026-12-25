@@ -1,0 +1,133 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{
+      (mode === 'currency' ? 'SETTINGS.CURRENCY' : 'SETTINGS.TITLE') | translate
+    }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">{{ 'GLOBAL.CLOSE' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (mode === 'currency') {
+    <p>{{ 'SETTINGS.CURRENCY_NOTE' | translate }}</p>
+    <ion-radio-group
+      [(ngModel)]="draft.currencySymbol"
+      [attr.aria-label]="'SETTINGS.CURRENCY' | translate"
+    >
+      <ion-list>
+        @for (currency of draft.currencies; track currency.symbol) {
+          <ion-item>
+            <ion-radio [value]="currency.symbol"
+              >{{ currency.name }} ({{ currency.symbol }})</ion-radio
+            >
+          </ion-item>
+        }
+      </ion-list>
+    </ion-radio-group>
+  } @else {
+    <ion-select
+      [label]="'SETTINGS.THEME' | translate"
+      label-placement="stacked"
+      fill="outline"
+      [(ngModel)]="draft.theme"
+    >
+      <ion-select-option value="light">{{ 'SETTINGS.LIGHT' | translate }}</ion-select-option>
+      <ion-select-option value="dark">{{ 'GLOBAL.DARK' | translate }}</ion-select-option>
+    </ion-select>
+
+    <section>
+      <h2>{{ 'SETTINGS.ADD_CURRENCY' | translate }}</h2>
+      <div class="currency-fields">
+        <ion-input
+          [label]="'SETTINGS.CURRENCY_NAME' | translate"
+          label-placement="stacked"
+          fill="outline"
+          [maxlength]="36"
+          [(ngModel)]="currencyName"
+        ></ion-input>
+        <ion-input
+          [label]="'SETTINGS.SYMBOL' | translate"
+          label-placement="stacked"
+          fill="outline"
+          [maxlength]="10"
+          [(ngModel)]="currencySymbol"
+        ></ion-input>
+      </div>
+      <ion-button size="small" fill="outline" (click)="addCurrency()">{{
+        'GLOBAL.ADD' | translate
+      }}</ion-button>
+      @if (currencyError) {
+        <p role="alert">{{ currencyError | translate }}</p>
+      }
+      @if (draft.currencies.length > settingsCurrencyCount) {
+        <p role="status">{{ 'SETTINGS.CURRENCY_ADDED' | translate }}</p>
+      }
+    </section>
+
+    <section>
+      <h2>{{ 'SETTINGS.COMPANY' | translate }}</h2>
+      <p>{{ 'SETTINGS.INVOICE_NOTE' | translate }}</p>
+      <div class="company-field">
+        <ion-checkbox
+          [(ngModel)]="draft.company.showName"
+          [attr.aria-label]="'SETTINGS.SHOW_NAME' | translate"
+        ></ion-checkbox>
+        <ion-input
+          [label]="'SETTINGS.COMPANY_NAME' | translate"
+          label-placement="stacked"
+          fill="outline"
+          [maxlength]="80"
+          [(ngModel)]="draft.company.name"
+        ></ion-input>
+      </div>
+      <div class="company-field">
+        <ion-checkbox
+          [(ngModel)]="draft.company.showPhone"
+          [attr.aria-label]="'SETTINGS.SHOW_PHONE' | translate"
+        ></ion-checkbox>
+        <ion-input
+          [label]="'SETTINGS.PHONE' | translate"
+          label-placement="stacked"
+          fill="outline"
+          type="tel"
+          [maxlength]="40"
+          [(ngModel)]="draft.company.phone"
+        ></ion-input>
+      </div>
+      <div class="company-field">
+        <ion-checkbox
+          [(ngModel)]="draft.company.showLogo"
+          [attr.aria-label]="'SETTINGS.SHOW_LOGO' | translate"
+        ></ion-checkbox>
+        <div>
+          <label for="company-logo">{{ 'SETTINGS.LOGO' | translate }}</label>
+          <input
+            id="company-logo"
+            #logoInput
+            type="file"
+            accept="image/*"
+            [disabled]="loadingLogo"
+            (change)="selectLogo(logoInput)"
+          />
+        </div>
+      </div>
+      @if (draft.company.logo) {
+        <img class="logo-preview" [src]="draft.company.logo" alt="" />
+        <ion-button size="small" fill="clear" [disabled]="loadingLogo" (click)="resetLogo()">
+          {{ 'SETTINGS.RESET_LOGO' | translate }}
+        </ion-button>
+      }
+      @if (logoError) {
+        <p role="alert">{{ 'SETTINGS.LOGO_ERROR' | translate }}</p>
+      }
+    </section>
+  }
+  @if (saveError) {
+    <p role="alert">{{ 'SETTINGS.SAVE_ERROR' | translate }}</p>
+  }
+  <ion-button expand="block" [disabled]="loadingLogo" (click)="save()">{{
+    'GLOBAL.SAVE' | translate
+  }}</ion-button>
+</ion-content>

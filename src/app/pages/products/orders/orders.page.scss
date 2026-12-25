@@ -254,6 +254,18 @@ small {
   }
 }
 
+.receipt-logo {
+  display: block;
+  width: auto;
+  max-width: 140px;
+  max-height: 64px;
+  margin-bottom: 8px;
+}
+
+.receipt-company-name {
+  font-weight: 700;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

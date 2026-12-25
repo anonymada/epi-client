@@ -21,7 +21,7 @@
       {{ "PRODUCT.INSTOCK" | translate }} : {{ stockQuantity }}
     </div>
     <div class="price-label">
-      {{ sellingPrice | currency : "Ar " : "symbol" : "1.0-0" }}
+      {{ sellingPrice | number : "1.0-2" }}&nbsp;{{ settings.currency().symbol }}
     </div>
   </ion-card-content>
 </ion-card>

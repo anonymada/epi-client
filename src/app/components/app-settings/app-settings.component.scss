@@ -1,0 +1,41 @@
+ion-content {
+  --background: var(--ion-color-light);
+}
+
+section {
+  margin-block: 20px;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+.currency-fields,
+.company-field {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  margin-block: 10px;
+}
+
+.currency-fields {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.company-field {
+  grid-template-columns: auto minmax(0, 1fr);
+
+  input {
+    display: block;
+    max-width: 100%;
+    margin-top: 4px;
+  }
+}
+
+.logo-preview {
+  display: block;
+  width: 90px;
+  height: 60px;
+  margin-top: 10px;
+  object-fit: contain;
+}

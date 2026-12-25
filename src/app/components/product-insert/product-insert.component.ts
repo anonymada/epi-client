@@ -1,5 +1,6 @@
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DatabaseService } from 'src/app/services/database.service';
 import {
@@ -84,6 +85,7 @@ import { ProductStatsComponent } from '../product-stats/product-stats.component'
   ],
 })
 export class ProductInsertComponent implements OnInit {
+  readonly settings = inject(AppSettingsService);
   @Input() isAdd!: boolean;
   @Input() item!: ProductDocument;
   @Input() itemPrice!: PriceDocument;
@@ -96,7 +98,6 @@ export class ProductInsertComponent implements OnInit {
   private productImageEl!: HTMLImageElement;
   private productImageType: string = 'text/plain';
   productImageBase64String: string = '';
-  uniteMonetaire: string = '[Ariary]';
   db: any;
   isAddingCategory = false;
 

@@ -11,7 +11,7 @@
       </div>
       <div class="metric metric--value">
         <dt>{{ 'PRODUCT.STOCKVALUE' | translate }}</dt>
-        <dd>{{ stockValue | currency: 'Ar ' : 'symbol' : '1.0-0' }}</dd>
+        <dd>{{ stockValue | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</dd>
       </div>
     </dl>
 
@@ -29,7 +29,7 @@
       </section>
 
       <section class="chart-card chart-card--revenue">
-        <h2 id="revenue-chart-title">{{ 'PRODUCT.REVENUECHART' | translate }}</h2>
+        <h2 id="revenue-chart-title">{{ 'PRODUCT.REVENUECHART' | translate }} ({{ settings.currency().symbol }})</h2>
         <div class="chart">
           <canvas
             #revenueCanvas

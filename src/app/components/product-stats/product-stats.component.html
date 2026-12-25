@@ -27,7 +27,7 @@
                   <dd>{{ item.conditionningType }}</dd>
                 </ng-container>
                 <dt>{{ 'PRODUCT.PRICE' | translate }} {{ 'PRODUCT.SELLINGPRICE' | translate }}</dt>
-                <dd>{{ sellingPrice | number: '1.0-2' }} Ar</dd>
+                <dd>{{ sellingPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</dd>
               </dl>
             </div>
           </ion-card-content>

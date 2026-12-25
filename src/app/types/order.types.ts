@@ -15,7 +15,7 @@ export interface CustomerOrder {
   total: number;
 }
 
-// Accumulate hundredths of an Ariary to avoid floating-point drift in totals.
+// Accumulate hundredths of the configured currency to avoid floating-point drift in totals.
 export function orderTotal(lines: readonly OrderLine[]): number {
   return (
     lines.reduce((total, line) => total + Math.round(line.unitPrice * 100) * line.quantity, 0) / 100

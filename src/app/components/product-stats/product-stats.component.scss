@@ -1,8 +1,8 @@
 :host {
-  --stats-background: #0b1220;
-  --stats-surface: #101a2d;
-  --stats-text: #f1f5f9;
-  --stats-accent: #5eead4;
+  --stats-background: var(--ion-color-light);
+  --stats-surface: var(--ion-card-background, #fff);
+  --stats-text: var(--ion-color-dark);
+  --stats-accent: var(--ion-color-dark);
 }
 
 ion-content {
@@ -57,6 +57,9 @@ ion-card-content h1 {
 }
 
 .chart-card {
+  --stats-text: #f1f5f9;
+  --stats-accent: #5eead4;
+  --background: #101a2d;
   border-radius: 22px;
 
   ion-card-title {
@@ -113,7 +116,7 @@ ion-select {
   }
 
   dt {
-    color: #cbd5e1;
+    color: var(--stats-text);
   }
 
   dd {

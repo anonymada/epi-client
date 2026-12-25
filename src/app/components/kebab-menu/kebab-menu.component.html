@@ -1,21 +1,8 @@
-<ion-button (click)="presentPopover($event)" shape="round" size="medium">
-  <span>
-    <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
-  </span>
-</ion-button>
-<ion-popover
-  #popover
-  [isOpen]="isOpen"
-  (didDismiss)="isOpen = false"
-  [dismissOnSelect]="true"
-  size="auto"
+<ion-button
+  (click)="openMenu($event)"
+  [attr.aria-label]="'GLOBAL.MENU' | translate"
+  shape="round"
+  size="medium"
 >
-  <ng-template>
-    <ion-content>
-      <ion-list>
-        <ion-item [button]="true" [detail]="false">Option 1</ion-item>
-        <ion-item [button]="true" [detail]="false">Option 2</ion-item>
-      </ion-list>
-    </ion-content>
-  </ng-template>
-</ion-popover>
+  <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
+</ion-button>

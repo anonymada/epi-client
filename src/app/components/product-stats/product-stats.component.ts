@@ -1,5 +1,6 @@
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
-import {
+import { inject,
   Component,
   DestroyRef,
   ElementRef,
@@ -68,6 +69,7 @@ import { ProductInsertComponent } from '../product-insert/product-insert.compone
   ],
 })
 export class ProductStatsComponent implements OnInit, OnDestroy {
+  readonly settings = inject(AppSettingsService);
   @Input() item!: ProductDocument;
   @ViewChild('productCanvas', { static: true })
   private productCanvas!: ElementRef<HTMLCanvasElement>;
@@ -239,7 +241,7 @@ export class ProductStatsComponent implements OnInit, OnDestroy {
             callbacks: {
               label: item =>
                 this.selectedValue === 'buyingPrice'
-                  ? `${item.formattedValue} Ar`
+                  ? `${item.formattedValue} ${this.settings.currency().symbol}`
                   : item.formattedValue,
             },
           },

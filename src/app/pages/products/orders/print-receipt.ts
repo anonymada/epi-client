@@ -2,7 +2,9 @@ const receiptStyles = `
   @page { size: auto; margin: 15mm; }
   body { margin: 24px auto; max-width: 720px; padding: 0 16px; color: #111; font: 12pt Arial, sans-serif; }
   h1 { margin: 0 0 8px; font-size: 20pt; }
-  p { margin: 4px 0; }
+  p { margin: 4px 0; overflow-wrap: anywhere; }
+  .receipt-logo { display: block; max-width: 140px; max-height: 64px; margin-bottom: 8px; }
+  .receipt-company-name { font-weight: bold; }
   table { width: 100%; margin-top: 24px; border-collapse: collapse; }
   th, td { padding: 8px 4px; border-bottom: 1px solid #bbb; text-align: right; }
   th:first-child { text-align: left; overflow-wrap: anywhere; }
@@ -37,7 +39,15 @@ export function printReceipt(receipt: HTMLElement): boolean {
   printDocument.body.append(printDocument.importNode(receipt, true));
 
   printWindow.addEventListener('afterprint', () => frame.remove(), { once: true });
-  printWindow.focus();
-  printWindow.print();
+  const print = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+  const logo = printDocument.querySelector<HTMLImageElement>('.receipt-logo');
+  if (logo && !logo.complete) {
+    void logo.decode().then(print, print);
+  } else {
+    print();
+  }
   return true;
 }

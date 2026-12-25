@@ -1,6 +1,7 @@
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { DeleteConfirmationService } from 'src/app/services/delete-confirmation.service';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   IonButton,
@@ -34,6 +35,7 @@ import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/type
   ],
 })
 export class OrdersPage implements OnInit {
+  readonly settings = inject(AppSettingsService);
   @ViewChild('printableReceipt') private printableReceipt?: ElementRef<HTMLElement>;
 
   reference = this.newReference();

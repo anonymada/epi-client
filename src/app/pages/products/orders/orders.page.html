@@ -3,6 +3,17 @@
     @if (receipt; as order) {
       <article #printableReceipt class="order-receipt" aria-labelledby="receipt-title">
         <header class="receipt-header">
+          @if (settings.settings().company; as company) {
+            @if (company.showLogo && company.logo) {
+              <img class="receipt-logo" [src]="company.logo" alt="" />
+            }
+            @if (company.showName && company.name) {
+              <p class="receipt-company-name">{{ company.name }}</p>
+            }
+            @if (company.showPhone && company.phone) {
+              <p>{{ 'SETTINGS.PHONE' | translate }} {{ company.phone }}</p>
+            }
+          }
           <h1 id="receipt-title">{{ 'ORDER.INVOICE' | translate }}</h1>
           <p>#{{ order.reference }}</p>
           <p>
@@ -26,15 +37,15 @@
               <tr>
                 <th scope="row">{{ line.name }}</th>
                 <td>{{ line.quantity }}</td>
-                <td>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
-                <td>{{ subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+                <td>{{ line.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
+                <td>{{ subtotal(line) | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr>
               <th scope="row" colspan="3">{{ 'ORDER.TOTAL' | translate }}</th>
-              <td>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</td>
+              <td>{{ order.total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</td>
             </tr>
           </tfoot>
         </table>
@@ -74,7 +85,7 @@
               >#{{ order.reference }}
               <small>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small></span
             >
-            <strong>{{ order.total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+            <strong>{{ order.total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
           </button>
         }
       </section>
@@ -88,7 +99,7 @@
         </div>
         <div class="summary-row">
           <span class="reference">#{{ reference }}</span>
-          <strong aria-live="polite">{{ total | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+          <strong aria-live="polite">{{ total | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
         </div>
       </header>
 
@@ -118,7 +129,7 @@
                 <li>
                   <button type="button" class="suggestion" (click)="select(product)">
                     <span>{{ product.name }}</span>
-                    <strong>{{ product.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</strong>
+                    <strong>{{ product.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</strong>
                   </button>
                 </li>
               }
@@ -140,7 +151,7 @@
               <li class="item">
                 <div class="item-name">
                   <strong>{{ line.name }}</strong>
-                  <small>{{ line.unitPrice | currency: 'Ar ' : 'symbol' : '1.0-2' }}</small>
+                  <small>{{ line.unitPrice | number: '1.0-2' }}&nbsp;{{ settings.currency().symbol }}</small>
                 </div>
                 <div class="item-controls">
                   <div
@@ -167,8 +178,8 @@
                     </button>
                   </div>
                   <strong class="item-subtotal">{{
-                    subtotal(line) | currency: 'Ar ' : 'symbol' : '1.0-2'
-                  }}</strong>
+                    subtotal(line) | number: '1.0-2'
+                  }}&nbsp;{{ settings.currency().symbol }}</strong>
                   <button
                     type="button"
                     class="remove"

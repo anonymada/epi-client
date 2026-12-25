@@ -1,5 +1,6 @@
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 import { CommonModule } from '@angular/common';
-import {
+import { inject,
   AfterViewInit,
   Component,
   DestroyRef,
@@ -26,6 +27,7 @@ Chart.register(...registerables);
   imports: [IonContent, TranslateModule, CommonModule],
 })
 export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
+  readonly settings = inject(AppSettingsService);
   @ViewChild('salesCanvas') private salesCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('revenueCanvas') private revenueCanvas!: ElementRef<HTMLCanvasElement>;
 
@@ -182,7 +184,7 @@ export class Tab2Page implements OnInit, AfterViewInit, OnDestroy {
           callbacks: {
             label: item => salesCount
               ? item.formattedValue
-              : `${item.formattedValue} Ar`,
+              : `${item.formattedValue} ${this.settings.currency().symbol}`,
           },
         },
       },
