@@ -73,6 +73,20 @@ export class AppSettingsComponent implements OnInit {
     this.draft = { theme, company: { ...company } };
   }
 
+  get hasChanges(): boolean {
+    const { theme, company } = this.settings.settings();
+    const draft = this.draft.company;
+    return (
+      this.draft.theme !== theme ||
+      draft.name.trim() !== company.name.trim() ||
+      draft.phone.trim() !== company.phone.trim() ||
+      draft.logo !== company.logo ||
+      draft.showName !== company.showName ||
+      draft.showPhone !== company.showPhone ||
+      draft.showLogo !== company.showLogo
+    );
+  }
+
   async openCurrencies() {
     if (this.openingCurrencies) return;
     this.openingCurrencies = true;
@@ -124,7 +138,7 @@ export class AppSettingsComponent implements OnInit {
   }
 
   async save() {
-    if (this.loadingLogo) return;
+    if (this.loadingLogo || !this.hasChanges) return;
 
     this.saveError = false;
     try {

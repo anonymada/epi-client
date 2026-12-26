@@ -116,7 +116,7 @@
   @if (saveError) {
     <p role="alert">{{ 'SETTINGS.SAVE_ERROR' | translate }}</p>
   }
-  <ion-button expand="block" [disabled]="loadingLogo" (click)="save()">{{
+  <ion-button expand="block" [disabled]="loadingLogo || !hasChanges" (click)="save()">{{
     'GLOBAL.SAVE' | translate
   }}</ion-button>
 </ion-content>
