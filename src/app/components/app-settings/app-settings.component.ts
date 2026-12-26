@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  IonBackButton,
   IonButton,
   IonButtons,
   IonCheckbox,
@@ -17,6 +18,7 @@ import {
   IonTitle,
   IonToolbar,
   ModalController,
+  NavController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cameraOutline, imageOutline, trashOutline } from 'ionicons/icons';
@@ -33,6 +35,7 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
   imports: [
     FormsModule,
     TranslateModule,
+    IonBackButton,
     IonButton,
     IonButtons,
     IonCheckbox,
@@ -53,7 +56,7 @@ import { AppPreferences, AppSettingsService } from 'src/app/services/app-setting
 export class AppSettingsComponent implements OnInit {
   private readonly settings = inject(AppSettingsService);
   private readonly deleteConfirmation = inject(DeleteConfirmationService);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly navigation = inject(NavController);
   private readonly modalController = inject(ModalController);
   draft!: Pick<AppPreferences, 'theme' | 'company'>;
   openingCurrencies = false;
@@ -68,10 +71,6 @@ export class AppSettingsComponent implements OnInit {
   ngOnInit() {
     const { theme, company } = this.settings.settings();
     this.draft = { theme, company: { ...company } };
-  }
-
-  close() {
-    void this.host.nativeElement.closest('ion-modal')?.dismiss();
   }
 
   async openCurrencies() {
@@ -124,7 +123,7 @@ export class AppSettingsComponent implements OnInit {
     }
   }
 
-  save() {
+  async save() {
     if (this.loadingLogo) return;
 
     this.saveError = false;
@@ -132,7 +131,9 @@ export class AppSettingsComponent implements OnInit {
       this.draft.company.name = this.draft.company.name.trim();
       this.draft.company.phone = this.draft.company.phone.trim();
       this.settings.save({ ...this.settings.settings(), ...this.draft });
-      this.close();
+      if (!(await this.navigation.pop())) {
+        await this.navigation.navigateBack('/tabs/tab2', { replaceUrl: true });
+      }
     } catch {
       this.saveError = true;
     }
