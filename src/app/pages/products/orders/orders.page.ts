@@ -73,6 +73,13 @@ export class OrdersPage implements OnInit {
     return orderTotal(this.lines);
   }
 
+  get convertedTotal(): number | undefined {
+    const conversion = this.settings.currencyConversion();
+    if (!this.settings.settings().secondaryEnabled || !conversion) return;
+    const amount = this.total * conversion.rate;
+    return Number.isFinite(amount) ? amount : undefined;
+  }
+
   ngOnInit() {
     this.searches
       .pipe(

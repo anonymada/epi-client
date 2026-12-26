@@ -15,11 +15,19 @@ export interface CompanySettings {
   showLogo: boolean;
 }
 
+interface CurrencyConversion {
+  source: string;
+  symbol: string;
+  rate: number;
+}
+
 export interface AppPreferences {
   theme: 'light' | 'dark';
   currencies: AppCurrency[];
   currencySymbol: string;
   company: CompanySettings;
+  secondaryEnabled: boolean;
+  currencyConversions: CurrencyConversion[];
 }
 
 const storageKey = 'tsenako.preferences';
@@ -36,6 +44,10 @@ export class AppSettingsService {
       settings.currencies[0]
     );
   });
+
+  readonly currencyConversion = computed(() =>
+    this.settings().currencyConversions.find(conversion => conversion.source === this.currency().symbol)
+  );
 
   constructor() {
     this.applyTheme(this.settings().theme);
@@ -62,11 +74,13 @@ export class AppSettingsService {
         ? 'dark'
         : 'light',
       currencySymbol: 'Ar',
+      secondaryEnabled: true,
+      currencyConversions: [{ source: 'Ar', symbol: 'FMG', rate: 5 }],
       currencies: [
+        { name: 'American Dollar', symbol: '$' },
         { name: 'Ariary', symbol: 'Ar' },
         { name: 'Euro', symbol: '€' },
-        { name: 'Dollar américain', symbol: '$' },
-        { name: 'Franc CFA', symbol: 'FCFA' },
+        { name: 'Franc Malagasy', symbol: 'FMG' },
       ],
       company: {
         name: '',

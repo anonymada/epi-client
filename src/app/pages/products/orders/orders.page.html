@@ -99,7 +99,12 @@
         </div>
         <div class="summary-row">
           <span class="reference">#{{ reference }}</span>
-          <strong aria-live="polite">{{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
+          <strong aria-live="polite">
+            @if (convertedTotal !== undefined) {
+              <small>({{ convertedTotal | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currencyConversion()?.symbol }})</small>&ngsp;
+            }
+            {{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}
+          </strong>
         </div>
       </header>
 

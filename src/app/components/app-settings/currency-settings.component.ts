@@ -106,6 +106,7 @@ import { AppCurrency, AppSettingsService } from 'src/app/services/app-settings.s
         @if (added) {
           <p role="status">{{ 'SETTINGS.CURRENCY_ADDED' | translate }}</p>
         }
+        <p class="swipe-note">{{ 'SETTINGS.CURRENCY_SWIPE_NOTE' | translate }}</p>
         <ion-button expand="block" (click)="adding = true">{{
           'SETTINGS.ADD_CURRENCY' | translate
         }}</ion-button>
@@ -123,6 +124,11 @@ import { AppCurrency, AppSettingsService } from 'src/app/services/app-settings.s
     form {
       display: grid;
       gap: 10px;
+    }
+    .swipe-note {
+      margin: 0 4px 8px;
+      color: var(--ion-color-dark);
+      font-size: 0.875rem;
     }
     ion-item {
       overflow-wrap: anywhere;
