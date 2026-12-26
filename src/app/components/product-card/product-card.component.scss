@@ -84,11 +84,12 @@ ion-card-header {
   font-weight: bold;
   border-top-left-radius: 15px;
   border-bottom-left-radius: 15px;
-  color: black;
+  color: white;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   background: linear-gradient(135deg, #3b5960 0%, #3b5998 50%, #3b5960 100%);
+  padding-left: 10px;
 }
 
 .product-image {

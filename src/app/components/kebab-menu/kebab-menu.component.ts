@@ -6,7 +6,7 @@ import {
   IonIcon,
   IonItem,
   IonList,
-  ModalController,
+  NavController,
   PopoverController,
   ToastController,
 } from '@ionic/angular/standalone';
@@ -14,7 +14,6 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { ellipsisVertical } from 'ionicons/icons';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
-import { AppSettingsComponent } from '../app-settings/app-settings.component';
 
 @Component({
   selector: 'app-kebab-options',
@@ -54,7 +53,7 @@ export class KebabMenuComponent {
   private readonly settings = inject(AppSettingsService);
   private readonly translate = inject(TranslateService);
   private readonly popovers = inject(PopoverController);
-  private readonly modals = inject(ModalController);
+  private readonly navigation = inject(NavController);
   private openingMenu = false;
 
   constructor() {
@@ -77,8 +76,7 @@ export class KebabMenuComponent {
       if (mode === 'currency') {
         await this.chooseCurrency();
       } else if (mode === 'preferences') {
-        const modal = await this.modals.create({ component: AppSettingsComponent });
-        await modal.present();
+        await this.navigation.navigateForward('/settings');
       }
     } finally {
       this.openingMenu = false;

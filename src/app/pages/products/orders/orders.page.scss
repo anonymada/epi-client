@@ -12,7 +12,7 @@
 
 .panel,
 .order-receipt {
-  margin-bottom: 12px;
+  margin-bottom: 6px;
   padding: clamp(12px, 3vw, 20px);
   border: 1px solid rgba(var(--ion-color-primary-rgb), 0.18);
   border-radius: 14px;
@@ -133,12 +133,22 @@ small {
 
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) 116px;
   align-items: center;
   gap: 8px;
   padding: 10px clamp(8px, 2.5vw, 16px);
   border: 1px solid rgba(var(--ion-color-primary-rgb), 0.26);
+  border-radius: 12px;
   background: var(--ion-color-light);
+}
+
+.item-image {
+  width: 56px;
+  height: 56px;
+  padding: 3px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--ion-card-background, #fff);
 }
 
 .item-name {
@@ -151,20 +161,30 @@ small {
 }
 
 .item-controls {
-  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.item-total {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .quantity {
   display: grid;
-  grid-template-columns: 44px minmax(48px, auto) 44px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 
   span {
     text-align: center;
     font-size: 1.2rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -189,19 +209,14 @@ small {
 }
 
 .item-subtotal {
-  display: block;
-  padding: 4px 28px 0;
-  text-align: center;
+  overflow-wrap: anywhere;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
 .remove {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: -5px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 44px;
+  height: 44px;
   background: transparent;
   font-size: 1rem;
 }

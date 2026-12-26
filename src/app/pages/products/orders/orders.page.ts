@@ -20,6 +20,10 @@ import { printReceipt } from './print-receipt';
 import { exportReceiptImage } from './receipt-image';
 import { CustomerOrder, OrderLine, OrderProduct, orderTotal } from 'src/app/types/order.types';
 
+interface DraftOrderLine extends OrderLine {
+  image: Promise<string | undefined>;
+}
+
 @Component({
   selector: 'app-orders',
   standalone: true,
@@ -43,7 +47,8 @@ export class OrdersPage implements OnInit {
   reference = this.newReference();
   query = '';
   suggestions: OrderProduct[] = [];
-  lines: OrderLine[] = [];
+  lines: DraftOrderLine[] = [];
+  readonly defaultProductImage = 'assets/images/products.png';
   receipt?: CustomerOrder;
   history?: CustomerOrder[];
   historyOpen = false;
@@ -66,6 +71,13 @@ export class OrdersPage implements OnInit {
 
   get total(): number {
     return orderTotal(this.lines);
+  }
+
+  get convertedTotal(): number | undefined {
+    const conversion = this.settings.currencyConversion();
+    if (!this.settings.settings().secondaryEnabled || !conversion) return;
+    const amount = this.total * conversion.rate;
+    return Number.isFinite(amount) ? amount : undefined;
   }
 
   ngOnInit() {
@@ -102,7 +114,7 @@ export class OrdersPage implements OnInit {
     if (existing) {
       this.changeQuantity(existing, 1);
     } else {
-      const line = { ...product, quantity: 1 };
+      const line = { ...product, quantity: 1, image: this.orders.productImage(product.productId) };
       this.lines.push(line);
       this.announcement = line;
     }
@@ -118,7 +130,7 @@ export class OrdersPage implements OnInit {
     this.error = '';
   }
 
-  async removeLine(line: OrderLine) {
+  async removeLine(line: DraftOrderLine) {
     if (this.saving) return;
     const confirmed = await this.deleteConfirmation.confirm('ORDER.CONFIRM_REMOVE', { name: line.name });
     if (!confirmed || this.saving || !this.lines.includes(line)) return;

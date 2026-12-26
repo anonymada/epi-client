@@ -41,6 +41,17 @@ export class OrderService {
     );
   }
 
+  async productImage(productId: string): Promise<string | undefined> {
+    try {
+      const db = await this.database.get();
+      const product = await db.products.findOne(productId).exec();
+      if (product?.getAttachment(productId)) return await product.getImage(productId);
+    } catch {
+      // The order remains usable if the local image cannot be read.
+    }
+    return undefined;
+  }
+
   async save(reference: string, lines: readonly OrderLine[]): Promise<CustomerOrder> {
     const total = orderTotal(lines);
     if (
@@ -64,7 +75,12 @@ export class OrderService {
     const document = await db.orders.insert({
       reference,
       createdAt: Date.now(),
-      lines: lines.map(line => ({ ...line })),
+      lines: lines.map(({ productId, name, unitPrice, quantity }) => ({
+        productId,
+        name,
+        unitPrice,
+        quantity,
+      })),
       total,
     });
     return document.toJSON();

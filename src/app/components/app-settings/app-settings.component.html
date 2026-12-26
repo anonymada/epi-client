@@ -1,9 +1,9 @@
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-title>{{ 'SETTINGS.TITLE' | translate }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="close()">{{ 'GLOBAL.CLOSE' | translate }}</ion-button>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab2" text=""></ion-back-button>
     </ion-buttons>
+    <ion-title>{{ 'SETTINGS.TITLE' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -25,6 +25,47 @@
     >
       {{ 'SETTINGS.CURRENCIES' | translate }}
     </ion-item>
+    <ion-item>
+      <ion-toggle [(ngModel)]="draft.secondaryEnabled">
+        {{ 'SETTINGS.SECONDARY_CURRENCY' | translate }}
+      </ion-toggle>
+    </ion-item>
+    <ion-note class="invoice-note">{{ 'SETTINGS.SECONDARY_CURRENCY_NOTE' | translate }}</ion-note>
+    @if (draft.secondaryEnabled) {
+      <ion-item>
+        <ion-select
+          [label]="'SETTINGS.SECONDARY_SYMBOL' | translate"
+          label-placement="stacked"
+          interface="alert"
+          [cancelText]="'GLOBAL.CANCEL' | translate"
+          [okText]="'GLOBAL.CONFIRM' | translate"
+          [disabled]="!secondaryCurrencies.length"
+          [value]="secondarySymbol"
+          [selectedText]="secondarySymbol"
+          (ionChange)="selectSecondaryCurrency($event.detail.value)"
+          mode="ios"
+        >
+          @for (currency of secondaryCurrencies; track currency.symbol) {
+            <ion-select-option [value]="currency.symbol">
+              {{ currency.name }} ({{ currency.symbol }})
+            </ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          [label]="'SETTINGS.SECONDARY_RATE' | translate: { source: conversionSource }"
+          label-placement="stacked"
+          type="number"
+          inputmode="decimal"
+          step="any"
+          [(ngModel)]="secondaryRate"
+        ></ion-input>
+      </ion-item>
+      @if (conversionInvalid) {
+        <ion-note class="invoice-note">{{ 'SETTINGS.SECONDARY_RATE_HINT' | translate }}</ion-note>
+      }
+    }
   </ion-list>
 
   <ion-list>
@@ -116,7 +157,7 @@
   @if (saveError) {
     <p role="alert">{{ 'SETTINGS.SAVE_ERROR' | translate }}</p>
   }
-  <ion-button expand="block" [disabled]="loadingLogo" (click)="save()">{{
+  <ion-button expand="block" [disabled]="!canSave" (click)="save()">{{
     'GLOBAL.SAVE' | translate
   }}</ion-button>
 </ion-content>

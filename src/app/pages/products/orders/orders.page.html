@@ -99,7 +99,12 @@
         </div>
         <div class="summary-row">
           <span class="reference">#{{ reference }}</span>
-          <strong aria-live="polite">{{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</strong>
+          <strong aria-live="polite">
+            @if (convertedTotal !== undefined) {
+              <small>({{ convertedTotal | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currencyConversion()?.symbol }})</small>&ngsp;
+            }
+            {{ total | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}
+          </strong>
         </div>
       </header>
 
@@ -149,6 +154,13 @@
           <ul class="items">
             @for (line of lines; track line.productId) {
               <li class="item">
+                <img
+                  class="item-image"
+                  [src]="(line.image | async) || defaultProductImage"
+                  width="56"
+                  height="56"
+                  alt=""
+                />
                 <div class="item-name">
                   <strong>{{ line.name }}</strong>
                   <small>{{ line.unitPrice | number: '1.0-2' : language.current().code }}&nbsp;{{ settings.currency().symbol }}</small>
@@ -177,18 +189,20 @@
                       <ion-icon name="add" aria-hidden="true"></ion-icon>
                     </button>
                   </div>
-                  <strong class="item-subtotal">{{
-                    subtotal(line) | number: '1.0-2' : language.current().code
-                  }}&nbsp;{{ settings.currency().symbol }}</strong>
-                  <button
-                    type="button"
-                    class="remove"
-                    [disabled]="saving"
-                    (click)="removeLine(line)"
-                    [attr.aria-label]="('ORDER.REMOVE' | translate) + ' · ' + line.name"
-                  >
-                    <ion-icon name="close" aria-hidden="true"></ion-icon>
-                  </button>
+                  <div class="item-total">
+                    <strong class="item-subtotal">{{
+                      subtotal(line) | number: '1.0-2' : language.current().code
+                    }}&nbsp;{{ settings.currency().symbol }}</strong>
+                    <button
+                      type="button"
+                      class="remove"
+                      [disabled]="saving"
+                      (click)="removeLine(line)"
+                      [attr.aria-label]="('ORDER.REMOVE' | translate) + ' · ' + line.name"
+                    >
+                      <ion-icon name="close" aria-hidden="true"></ion-icon>
+                    </button>
+                  </div>
                 </div>
               </li>
             }
