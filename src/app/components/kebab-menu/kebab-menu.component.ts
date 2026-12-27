@@ -5,15 +5,19 @@ import {
   IonContent,
   IonIcon,
   IonItem,
+  IonLabel,
   IonList,
+  IonModal,
   NavController,
   PopoverController,
   ToastController,
 } from '@ionic/angular/standalone';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { ellipsisVertical } from 'ionicons/icons';
+import { callOutline, ellipsisVertical, mailOutline } from 'ionicons/icons';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
+
+type KebabOption = 'currency' | 'preferences' | 'contact';
 
 @Component({
   selector: 'app-kebab-options',
@@ -28,6 +32,9 @@ import { AppSettingsService } from 'src/app/services/app-settings.service';
         <ion-item [button]="true" [detail]="false" (click)="choose('preferences')">
           {{ 'SETTINGS.TITLE' | translate }}
         </ion-item>
+        <ion-item [button]="true" [detail]="false" (click)="choose('contact')">
+          {{ 'GLOBAL.CONTACT' | translate }}
+        </ion-item>
       </ion-list>
     </ion-content>
   `,
@@ -35,7 +42,7 @@ import { AppSettingsService } from 'src/app/services/app-settings.service';
 class KebabOptionsComponent {
   private readonly popoverController = inject(PopoverController);
 
-  choose(mode: 'currency' | 'preferences') {
+  choose(mode: KebabOption) {
     void this.popoverController.dismiss(mode);
   }
 }
@@ -45,7 +52,7 @@ class KebabOptionsComponent {
   templateUrl: './kebab-menu.component.html',
   styleUrls: ['./kebab-menu.component.scss'],
   standalone: true,
-  imports: [IonButton, IonIcon, TranslateModule],
+  imports: [IonButton, IonIcon, IonItem, IonLabel, IonList, IonModal, TranslateModule],
 })
 export class KebabMenuComponent {
   private readonly alerts = inject(AlertController);
@@ -55,9 +62,10 @@ export class KebabMenuComponent {
   private readonly popovers = inject(PopoverController);
   private readonly navigation = inject(NavController);
   private openingMenu = false;
+  contactOpen = false;
 
   constructor() {
-    addIcons({ ellipsisVertical });
+    addIcons({ callOutline, ellipsisVertical, mailOutline });
   }
 
   async openMenu(event: Event) {
@@ -70,13 +78,15 @@ export class KebabMenuComponent {
         event,
         size: 'auto',
       });
-      const dismissed = popover.onDidDismiss<'currency' | 'preferences'>();
+      const dismissed = popover.onDidDismiss<KebabOption>();
       await popover.present();
       const { data: mode } = await dismissed;
       if (mode === 'currency') {
         await this.chooseCurrency();
       } else if (mode === 'preferences') {
         await this.navigation.navigateForward('/settings');
+      } else if (mode === 'contact') {
+        this.contactOpen = true;
       }
     } finally {
       this.openingMenu = false;
