@@ -1,0 +1,40 @@
+.contact-modal {
+  --width: min(26rem, calc(100% - 2rem));
+  --height: auto;
+  --max-height: calc(100% - 2rem);
+  --border-radius: 1rem;
+}
+
+.contact-panel {
+  overflow: auto;
+  padding: 1rem;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  ion-item {
+    --padding-start: 0;
+  }
+
+  ion-icon {
+    color: var(--ion-color-primary);
+    margin-inline-end: 1rem;
+  }
+
+  ion-label p {
+    overflow-wrap: anywhere;
+  }
+}
+
+.contact-description {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.contact-actions {
+  display: flex;
+  justify-content: flex-end;
+}
